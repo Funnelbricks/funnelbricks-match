@@ -25,10 +25,11 @@ function useMediaUrl(src: string) {
 }
 
 /** A photo or a video, whichever the file is. */
-export default function Media({ src, className, ...video }: { src: string } & Omit<ComponentPropsWithoutRef<'video'>, 'src'>) {
+export default function Media({ src, className, onLoad, ...video }: { src: string; onLoad?: () => void } & Omit<ComponentPropsWithoutRef<'video'>, 'src' | 'onLoad'>) {
   const url = useMediaUrl(src)
   if (!url) return <span className={`block bg-gray-200 ${className}`} />
   if (isVideo(src)) return <video src={url} muted playsInline preload="metadata" className={className} {...video} />
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={url} alt="" draggable={false} className={className} />
+  // A cached photo can be complete before React listens, so check on mount too
+  return <img ref={el => { if (el?.complete) onLoad?.() }} onLoad={onLoad} src={url} alt="" draggable={false} className={className} />
 }

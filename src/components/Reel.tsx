@@ -11,6 +11,8 @@ export default function Reel({ media, paused, canTap }: { media: string[]; pause
   const [at, setAt] = useState(0)
   const [muted, setMuted] = useState(true)
   const [progress, setProgress] = useState(0)
+  // A photo's five seconds only start once it is on screen
+  const [loaded, setLoaded] = useState('')
   const src = media[at] ?? media[0]
   const many = media.length > 1
 
@@ -28,9 +30,12 @@ export default function Reel({ media, paused, canTap }: { media: string[]; pause
         autoPlay={!reducedMotion()}
         loop={!many}
         muted={muted}
+        onLoad={() => setLoaded(src)}
         onEnded={() => go(1)}
         onTimeUpdate={e => setProgress(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
       />
+      {/* Fetch the next one ahead of time */}
+      {many && <Media key={`next-${at}`} src={media[(at + 1) % media.length]} className="hidden" />}
       <span className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.55)_0%,transparent_22%,transparent_42%,rgb(0_0_0/0.85)_100%)]" />
       {many && (
         <>
@@ -43,7 +48,7 @@ export default function Reel({ media, paused, canTap }: { media: string[]; pause
                 {i === at && (isVideo(item) ? (
                   <span className="block h-full bg-white" style={{ width: `${progress * 100}%` }} />
                 ) : (
-                  <span className="block h-full w-full bg-white" style={{ animation: 'grow 5s linear', animationPlayState: paused ? 'paused' : 'running' }} onAnimationEnd={() => go(1)} />
+                  <span className="block h-full w-full bg-white" style={{ animation: 'grow 5s linear', animationPlayState: paused || loaded !== src ? 'paused' : 'running' }} onAnimationEnd={() => go(1)} />
                 ))}
               </span>
             ))}
