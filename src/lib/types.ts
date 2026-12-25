@@ -53,6 +53,8 @@ export const STAGES = [
   ['rejected', 'Afgewezen'],
 ] as const
 
+export const STAGE_DOT: Record<string, string> = { matched: 'bg-green-500', shortlist: 'bg-purple-500', interview: 'bg-sky-600', offer: 'bg-amber-500', hired: 'bg-teal-600', rejected: 'bg-gray-400' }
+
 export const initials = (name: string) => name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
 
 export function ago(iso: string) {

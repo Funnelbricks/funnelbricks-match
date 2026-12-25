@@ -96,5 +96,5 @@ export function useCompany() {
     return !error
   }
 
-  return { data, error, update, saveNote }
+  return { data, error, update, saveNote, reload, userId: session?.userId ?? '' }
 }
