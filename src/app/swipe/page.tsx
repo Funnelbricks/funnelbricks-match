@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import { reducedMotion } from '@/components/CountUp'
 import Icon from '@/components/Icon'
 import Logo from '@/components/Logo'
 import ScoreBreakdown from '@/components/ScoreBreakdown'
@@ -16,6 +17,8 @@ import { CONTRACT_LABEL, LEVEL_LABEL, REMOTE_LABEL, ago, salaryText, type Candid
 type Job = VacancyRow & { company: string; detail: ReturnType<typeof matchDetail> }
 type Tab = 'swipe' | 'list' | 'saved'
 
+// Far enough to leave the screen
+const EXIT = 700
 const NO_FILTERS = { q: '', remote: '', level: '', salary: 0, score: 0 }
 
 export default function SwipePage() {
@@ -78,17 +81,19 @@ export default function SwipePage() {
     if (!session?.candidateId || busy.current) return
     busy.current = true
     setError('')
-    setDragX(direction === 'right' ? 500 : -500)
+    setDragX(direction === 'right' ? EXIT : -EXIT)
     const supabase = createClient()
     const [{ error }] = await Promise.all([
       supabase.from('swipes').insert({ candidate_id: session.candidateId, vacancy_id: job.id, direction }),
-      new Promise(r => setTimeout(r, 200)),
+      new Promise(r => setTimeout(r, reducedMotion() ? 0 : 420)),
     ])
     if (error) setError(error.message)
     else {
       setSwipes(prev => [...prev, { vacancy_id: job.id, direction, created_at: new Date().toISOString() }])
       setLastPass(direction === 'left' ? job.id : null)
       setOpen(null)
+      // Same render as the new top card, so it never starts off screen
+      setDragX(0)
       if (direction === 'right') {
         // The database trigger creates the match
         const { data } = await supabase.from('matches').select('id').eq('candidate_id', session.candidateId).eq('vacancy_id', job.id).maybeSingle()
@@ -146,8 +151,15 @@ export default function SwipePage() {
 
   if (match) {
     return (
-      <div className="fixed inset-0 bg-gradient-to-b from-[#f6a08f] via-[#ef5a46] to-[#8f78e0] flex items-center justify-center z-50">
-        <div className="text-center text-white px-6">
+      <div className="fixed inset-0 bg-gradient-to-b from-[#f6a08f] via-[#ef5a46] to-[#8f78e0] flex items-center justify-center z-50 overflow-hidden">
+        {[
+          ['top-[18%] left-[14%] w-5 h-5 bg-white', '0s'],
+          ['top-[28%] right-[12%] w-8 h-8 bg-[#bcb1ea]', '-0.9s'],
+          ['bottom-[20%] left-[24%] w-4 h-4 bg-[#ffd1c7]', '-1.7s'],
+        ].map(([dot, delay]) => (
+          <span key={dot} aria-hidden className={`float absolute rounded-full ${dot}`} style={{ animationDelay: delay }} />
+        ))}
+        <div className="burst text-center text-white px-6">
           <Dial value={`${match.detail.score}%`} label="match" />
           <h1 className="text-4xl font-bold mb-2">It&apos;s a Match!</h1>
           <p className="text-xl opacity-90 mb-1">{match.title}</p>
@@ -166,7 +178,7 @@ export default function SwipePage() {
   }
 
   return (
-    <div className="h-dvh bg-gray-100 flex flex-col max-w-lg mx-auto pb-20">
+    <div className="h-dvh overflow-hidden bg-gray-100 flex flex-col max-w-lg mx-auto pb-20">
       <header className="p-4 pb-2 flex items-center justify-between">
         <Logo />
         <div className="flex items-center gap-3">
@@ -214,11 +226,16 @@ export default function SwipePage() {
               {next && <div className="absolute inset-4 bg-white rounded-3xl shadow-lg scale-95 opacity-50" />}
               <div
                 key={current.id}
-                className="absolute inset-4 bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col cursor-grab active:cursor-grabbing select-none touch-pan-y"
+                className="card-in absolute inset-4 bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col cursor-grab active:cursor-grabbing select-none touch-pan-y"
                 style={{
                   transform: `translateX(${dragX}px) rotate(${dragX / 20}deg)`,
-                  transition: isDragging ? 'none' : 'transform 0.3s ease-out',
-                  opacity: Math.max(0.2, 1 - Math.abs(dragX) / 600),
+                  // Leaving: dips back first, then flies (weight). Returning: springs past centre.
+                  transition: isDragging
+                    ? 'none'
+                    : Math.abs(dragX) >= EXIT
+                      ? 'transform 0.42s cubic-bezier(0.5, -0.35, 0.75, 0.6), opacity 0.42s ease-in'
+                      : 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s',
+                  opacity: Math.abs(dragX) >= EXIT ? 0 : 1 - Math.abs(dragX) / 900,
                 }}
                 onMouseDown={e => handleStart(e.clientX)}
                 onMouseMove={e => handleMove(e.clientX)}
@@ -234,23 +251,23 @@ export default function SwipePage() {
                   className="shrink-0 !rounded-none"
                   top={<div className="pt-4"><Dial value={`${current.detail.score}%`} label="match" size="w-32 h-32" /></div>}
                 >
-                  <h2 className="text-2xl font-medium text-center leading-tight">{current.title}</h2>
-                  <p className="text-center text-white/85">{current.company}</p>
+                  <h2 style={{ '--step': 1 } as React.CSSProperties} className="rise text-2xl font-medium text-center leading-tight">{current.title}</h2>
+                  <p style={{ '--step': 1 } as React.CSSProperties} className="rise text-center text-white/85">{current.company}</p>
                 </Wave>
                 <div className="p-5 space-y-3 overflow-y-auto">
-                  <div className="flex flex-wrap gap-2 text-sm text-gray-600">
+                  <div style={{ '--step': 2 } as React.CSSProperties} className="rise flex flex-wrap gap-2 text-sm text-gray-600">
                     {[current.location || 'Onbekend', REMOTE_LABEL[current.remote_type], LEVEL_LABEL[current.experience_level]].map(t => (
                       <span key={t} className="border rounded-full px-3 py-1">{t}</span>
                     ))}
                   </div>
-                  <p className="text-xl font-semibold">{salaryText(current.salary_min, current.salary_max)}</p>
-                  <div className="flex flex-wrap gap-2">
+                  <p style={{ '--step': 2 } as React.CSSProperties} className="rise text-xl font-semibold">{salaryText(current.salary_min, current.salary_max)}</p>
+                  <div style={{ '--step': 3 } as React.CSSProperties} className="rise flex flex-wrap gap-2">
                     {(current.skills ?? []).map(skill => (
                       <span key={skill} className="bg-gray-100 px-3 py-1.5 rounded-full text-sm font-medium">{skill}</span>
                     ))}
                   </div>
-                  <p className="text-gray-600 leading-relaxed">{current.description}</p>
-                  <button onClick={() => setOpen(current)} className="text-green-600 font-medium">Waarom deze match? →</button>
+                  <p style={{ '--step': 4 } as React.CSSProperties} className="rise text-gray-600 leading-relaxed">{current.description}</p>
+                  <button onClick={() => setOpen(current)} style={{ '--step': 5 } as React.CSSProperties} className="rise text-green-600 font-medium">Waarom deze match? →</button>
                 </div>
               </div>
             </div>

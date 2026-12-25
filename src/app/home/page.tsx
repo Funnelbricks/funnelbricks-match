@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import CountUp from '@/components/CountUp'
 import Icon from '@/components/Icon'
 import Logo from '@/components/Logo'
 import Wave, { Dial } from '@/components/Wave'
@@ -67,32 +68,32 @@ export default function HomePage() {
       </header>
 
       <Wave top={<div className="pt-8 pb-1"><Dial value={data.fresh.length} label="nieuwe vacatures voor jou" /></div>}>
-        <h1 className="text-center text-2xl font-medium">{greeting()}, {data.me.name.split(' ')[0]}</h1>
-        <p className="text-center text-sm text-white/80 mt-1">
+        <h1 style={{ '--step': 3 } as React.CSSProperties} className="rise text-center text-2xl font-medium">{greeting()}, {data.me.name.split(' ')[0]}</h1>
+        <p style={{ '--step': 4 } as React.CSSProperties} className="rise text-center text-sm text-white/80 mt-1">
           {best ? `Beste match: ${best.title} bij ${best.companies?.name}` : 'Je hebt alles gezien. Morgen weer nieuwe.'}
         </p>
         {best && (
-          <div className="mt-4 flex items-center gap-3 text-sm">
+          <div style={{ '--step': 5 } as React.CSSProperties} className="rise mt-4 flex items-center gap-3 text-sm">
             <span>Match</span>
             <div className="flex-1 h-1.5 rounded-full bg-white/30">
-              <div className="h-full rounded-full bg-white" style={{ width: `${best.score}%` }} />
+              <div className="grow h-full rounded-full bg-white" style={{ width: `${best.score}%` }} />
             </div>
-            <span className="font-medium">{best.score}%</span>
+            <span className="font-medium"><CountUp value={`${best.score}%`} /></span>
           </div>
         )}
       </Wave>
 
-      <div className="flex justify-center gap-2 text-xs">
+      <div style={{ '--step': 6 } as React.CSSProperties} className="rise flex justify-center gap-2 text-xs">
         {[`${data.streak} dagen streak`, `${data.matches.length} ${data.matches.length === 1 ? 'match' : 'matches'}`, `${data.saved} bewaard`].map(t => (
           <span key={t} className="bg-white rounded-full px-3 py-1.5">{t}</span>
         ))}
       </div>
 
-      <Link href="/swipe" className="mx-auto flex w-fit items-center gap-2 bg-black text-white rounded-full px-7 py-3.5 font-medium">
+      <Link href="/swipe" style={{ '--step': 7 } as React.CSSProperties} className="rise mx-auto flex w-fit items-center gap-2 bg-black text-white rounded-full px-7 py-3.5 font-medium">
         <Icon name="spark" /> Start met swipen
       </Link>
 
-      <section className="card p-4">
+      <section style={{ '--step': 8 } as React.CSSProperties} className="rise card p-4">
         <div className="flex justify-between items-center mb-2">
           <h2 className="font-medium">Recente matches</h2>
           <Link href="/matches" className="text-sm text-gray-500">Alles</Link>
