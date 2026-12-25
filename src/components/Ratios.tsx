@@ -41,7 +41,7 @@ export default function Ratios({ data }: { data: CompanyData }) {
     {
       label: 'Offer acceptance',
       value: pct(r.offerAcceptance),
-      hint: `${c.hired} hires van ${c.offer} aanbiedingen${r.openOffers ? `, ${r.openOffers} nog open` : ''}`,
+      hint: `${c.hired} ${c.hired === 1 ? 'hire' : 'hires'} van ${c.offer} aanbiedingen${r.openOffers ? `, ${r.openOffers} nog open` : ''}`,
       warn: r.offerAcceptance !== null && r.offerAcceptance < 80 ? 'Onder 80%: kijk naar salaris, proces of concurrentie' : '',
     },
     { label: 'Time to fill', value: r.timeToFill === null ? '–' : `${r.timeToFill} d`, hint: c.filled ? `Gemiddeld van live tot hire, ${c.filled} vacature(s)` : 'Nog geen hire' },

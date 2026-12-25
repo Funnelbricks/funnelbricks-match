@@ -194,7 +194,8 @@ export const demoClient = {
       const db = read()
       if (name === 'vacancy_stats')
         return {
-          data: db.vacancies.map(v => {
+          // Like the SQL function: only the company's own vacancies
+          data: db.vacancies.filter(v => db.company_members.some(c => c.company_id === v.company_id && c.user_id === me()?.id)).map(v => {
             const seen = db.swipes.filter(s => s.vacancy_id === v.id)
             return { vacancy_id: v.id, seen: seen.length, liked: seen.filter(s => s.direction === 'right').length }
           }),
