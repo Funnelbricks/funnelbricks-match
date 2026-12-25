@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import BottomNav from '@/components/BottomNav'
 import { createClient } from '@/lib/supabase/client'
 import { useSession } from '@/lib/session'
 import { matchScore } from '@/lib/score'
@@ -25,22 +26,25 @@ export default function MatchesPage() {
 
   useEffect(() => {
     if (!session) return
-    async function load(userId: string, isCompany: boolean) {
+    async function load(userId: string, isCompany: boolean, companyId: string | null, candidateId: string | null) {
       const { data, error } = await createClient()
         .from('matches')
-        .select('id, matched_at, candidates(*), vacancies(*, companies(name)), messages(content, created_at, read, sender_id)')
+        .select('id, matched_at, candidate_id, vacancy_id, candidates(*), vacancies(*, companies(name)), messages(content, created_at, read, sender_id)')
         .order('matched_at', { ascending: false })
       if (error) return setError(error.message)
 
       type M = {
         id: string
         matched_at: string
+        candidate_id: string
         candidates: CandidateRow
         vacancies: VacancyRow
         messages: { content: string; created_at: string; read: boolean; sender_id: string }[]
       }
       setRows(
-        (data as unknown as M[]).map(m => {
+        (data as unknown as M[])
+          .filter(m => (isCompany ? m.vacancies.company_id === companyId : m.candidate_id === candidateId))
+          .map(m => {
           const last = [...m.messages].sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)
           return {
             id: m.id,
@@ -54,7 +58,7 @@ export default function MatchesPage() {
         }),
       )
     }
-    load(session.userId, session.isCompany)
+    load(session.userId, session.isCompany, session.companyId, session.candidateId)
   }, [session])
 
   const all = rows ?? []
@@ -62,12 +66,16 @@ export default function MatchesPage() {
   const filtered = filter === 'unread' ? all.filter(m => m.unread > 0) : all
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
+    <div className="min-h-screen bg-gray-50 pb-20 max-w-2xl mx-auto">
       <header className="bg-white border-b sticky top-0 z-10">
         <div className="p-4">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-2xl font-bold">Matches</h1>
-            {session?.isCompany && <Link href="/dashboard" className="text-sm text-gray-600">← Dashboard</Link>}
+            {session?.isCompany ? (
+              <Link href="/dashboard" className="text-sm text-gray-600">← Dashboard</Link>
+            ) : (
+              totalUnread > 0 && <span className="bg-green-500 text-white text-sm px-2 py-1 rounded-full">{totalUnread} nieuw</span>
+            )}
           </div>
           <div className="flex gap-2">
             {(['all', 'unread'] as const).map(f => (
@@ -114,6 +122,8 @@ export default function MatchesPage() {
           </Link>
         ))}
       </div>
+
+      {session && !session.isCompany && <BottomNav force />}
 
       {error && <p className="p-4 text-red-500">{error}</p>}
       {!rows && !error && <p className="p-4 text-gray-500">Laden...</p>}

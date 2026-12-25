@@ -83,7 +83,7 @@ function Chat() {
   }
 
   return (
-    <div className="h-dvh bg-gray-100 flex flex-col">
+    <div className="h-dvh bg-gray-100 flex flex-col max-w-2xl mx-auto">
       <header className="bg-white border-b p-4 flex items-center gap-3">
         <Link href="/matches" className="text-2xl hover:opacity-70" aria-label="Terug">←</Link>
         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center text-white font-bold">
@@ -94,6 +94,10 @@ function Chat() {
           <p className="text-sm text-gray-500">{header.role}</p>
         </div>
       </header>
+
+      {header.role && (
+        <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white p-3 text-center text-sm">🎉 Jullie matchten op {header.role}</div>
+      )}
 
       <div className="flex-1 p-4 space-y-3 overflow-y-auto">
         {messages.map(msg => {
@@ -113,6 +117,17 @@ function Chat() {
       </div>
 
       {error && <p className="px-4 py-2 text-red-500 text-sm">{error}</p>}
+
+      {session && messages.length === 0 && (
+        <div className="px-4 pb-2 flex gap-2 overflow-x-auto">
+          {(session.isCompany
+            ? ['Hoi! Leuk je profiel te zien.', 'Heb je deze week tijd om te bellen?']
+            : ['Hoi! Ik ben erg geïnteresseerd.', 'Kun je meer vertellen over het team?']
+          ).map(text => (
+            <button key={text} onClick={() => setInput(text)} className="shrink-0 bg-white border rounded-full px-4 py-2 text-sm">{text}</button>
+          ))}
+        </div>
+      )}
 
       <form onSubmit={send} className="p-4 bg-white border-t flex gap-3">
         <input

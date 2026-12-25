@@ -55,8 +55,30 @@ assert.equal((await as(anna, `SELECT read FROM messages`))[0].read, true)
 await as(boss, `UPDATE matches SET status = 'hired' WHERE id = $1`, [match.id])
 assert.equal((await as(anna, `SELECT status FROM matches`))[0].status, 'hired')
 
+// Feed + dashboard
+await as(boss, `UPDATE matches SET status = 'interview' WHERE id = $1`, [match.id])
+await as(boss, `INSERT INTO match_notes (match_id, note) VALUES ($1, 'sterk')`, [match.id])
+assert.equal((await as(anna, `SELECT * FROM match_notes`)).length, 0, 'candidate cannot read notes')
+assert.equal(Number((await as(boss, `SELECT * FROM vacancy_stats()`))[0].liked), 1)
+assert.equal((await as(eve, `SELECT * FROM vacancy_stats()`)).length, 0)
+await as(anna, `INSERT INTO saved_vacancies (candidate_id, vacancy_id) VALUES ($1, $2)`, [cand.id, vac.id])
+await assert.rejects(as(eve, `INSERT INTO saved_vacancies (candidate_id, vacancy_id) VALUES ($1, $2)`, [cand.id, vac.id]))
+await as(anna, `DELETE FROM swipes`)
+assert.equal((await as(anna, `SELECT * FROM swipes`)).length, 1, 'a right swipe cannot be undone')
+const [other] = await as(boss, `INSERT INTO vacancies (company_id, title) VALUES ($1, 'Ops') RETURNING id`, [co.id])
+await as(anna, `INSERT INTO swipes (candidate_id, vacancy_id, direction) VALUES ($1, $2, 'left')`, [cand.id, other.id])
+await as(anna, `DELETE FROM swipes WHERE vacancy_id = $1`, [other.id])
+assert.equal((await as(anna, `SELECT * FROM swipes`)).length, 1, 'a left swipe can be undone')
+
+// Streak
+const { streak } = await import('../../src/lib/streak.ts')
+const day = n => new Date(Date.now() - n * 864e5).toISOString()
+assert.equal(streak([day(0), day(1), day(2), day(4)]), 3)
+assert.equal(streak([day(1)]), 1)
+assert.equal(streak([day(2)]), 0)
+
 // An outsider gets nothing
-for (const t of ['matches', 'messages', 'candidates', 'company_members', 'swipes', 'ideal_candidates', 'chat_overview'])
+for (const t of ['matches', 'messages', 'candidates', 'company_members', 'swipes', 'ideal_candidates', 'saved_vacancies', 'match_notes', 'chat_overview'])
   assert.equal((await as(eve, `SELECT * FROM ${t}`)).length, 0, `eve reads ${t}`)
 await assert.rejects(as(eve, `INSERT INTO company_members (company_id, user_id, role) VALUES ($1, $2, 'company_admin')`, [co.id, eve]))
 await assert.rejects(as(eve, `INSERT INTO matches (candidate_id, vacancy_id) VALUES ($1, $2)`, [cand.id, vac.id]))

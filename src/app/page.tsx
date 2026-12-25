@@ -7,9 +7,7 @@ export default function Home() {
     <main className="min-h-screen flex flex-col items-center justify-center p-6">
       <div className="max-w-md w-full text-center space-y-8">
         <div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo.svg`} alt="" className="w-16 h-16 mx-auto mb-4" />
-          <h1 className="text-4xl font-bold tracking-tight">Funnelbricks</h1>
+          <h1 className="text-4xl font-bold tracking-tight">JobMatch</h1>
           <p className="mt-3 text-lg text-gray-600">Swipe. Match. Word aangenomen.</p>
         </div>
 

@@ -1,140 +1,157 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { useSession } from '@/lib/session'
-import { matchScore } from '@/lib/score'
-import type { CandidateRow, IdealRow, VacancyRow } from '@/lib/types'
+import { useState } from 'react'
+import ApplicantSheet from '@/components/ApplicantSheet'
+import DashboardShell from '@/components/DashboardShell'
+import { useCompany, type Applicant } from '@/lib/company'
+import { STAGES, ago, initials } from '@/lib/types'
 
-interface Match {
-  id: string
-  status: string
-  candidates: CandidateRow
-  vacancy_id: string
-  messages: { id: string }[]
-}
-
-const STATUS_LABEL: Record<string, string> = { active: 'Actief', paused: 'Gepauzeerd' }
+const color = (score: number) => (score >= 90 ? ['bg-green-500', 'text-green-600'] : score >= 70 ? ['bg-purple-500', 'text-purple-600'] : ['bg-gray-400', 'text-gray-500'])
+const STAGE_LABEL: Record<string, string> = Object.fromEntries(STAGES)
 
 export default function DashboardPage() {
-  const session = useSession('company')
-  const [data, setData] = useState<{ company: string; vacancies: VacancyRow[]; matches: Match[]; ideals: IdealRow[] } | null>(null)
-  const [error, setError] = useState('')
+  const { data, error, update, saveNote } = useCompany()
+  const [days, setDays] = useState(30)
+  const [vacancy, setVacancy] = useState('')
+  const [openId, setOpenId] = useState('')
+  const [now] = useState(() => Date.now())
 
-  const load = useCallback(async () => {
-    if (!session?.companyId) return
-    const supabase = createClient()
-    const [company, vacancies, matches, ideals] = await Promise.all([
-      supabase.from('companies').select('name').eq('id', session.companyId).single(),
-      supabase.from('vacancies').select('*').eq('company_id', session.companyId).order('created_at', { ascending: false }),
-      supabase.from('matches').select('id, status, vacancy_id, candidates(*), messages(id)'),
-      supabase.from('ideal_candidates').select('*').eq('company_id', session.companyId),
-    ])
-    const failed = company.error || vacancies.error || matches.error || ideals.error
-    if (failed) return setError(failed.message)
-    setData({
-      company: company.data!.name,
-      vacancies: vacancies.data!,
-      matches: matches.data as unknown as Match[],
-      ideals: ideals.data!,
-    })
-  }, [session])
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch, state is set after await
-    load()
-  }, [load])
-
-  async function setStatus(table: 'vacancies' | 'matches', id: string, status: string) {
-    const { error } = await createClient().from(table).update({ status }).eq('id', id)
-    if (error) return setError(error.message)
-    load()
+  const all = data?.applicants ?? []
+  const shown = all.filter(a => !vacancy || a.vacancy.id === vacancy)
+  const within = (a: Applicant, from: number, to: number) => {
+    const age = (now - Date.parse(a.matched_at)) / 864e5
+    return age >= from && age < to
   }
-
-  if (!data) return <p className="p-6 text-gray-500">{error || 'Laden...'}</p>
-
-  // The signed-in user may also be a candidate elsewhere; keep only matches on own vacancies
-  const vacancies = new Map(data.vacancies.map(v => [v.id, v]))
-  const matches = data.matches
-    .filter(m => vacancies.has(m.vacancy_id))
-    .map(m => ({ ...m, vacancy: vacancies.get(m.vacancy_id)!, score: matchScore(m.candidates, vacancies.get(m.vacancy_id)!, data.ideals) }))
-    .sort((a, b) => b.score - a.score)
-
+  const stat = (label: string, test: (a: Applicant) => boolean) => {
+    const value = all.filter(a => within(a, -1, days) && test(a)).length
+    return { label, value, change: value - all.filter(a => within(a, days, days * 2) && test(a)).length }
+  }
   const stats = [
-    ['Actieve vacatures', data.vacancies.filter(v => v.status === 'active').length],
-    ['Matches', matches.length],
-    ['In gesprek', matches.filter(m => m.status === 'matched' && m.messages.length > 0).length],
-    ['Aangenomen', matches.filter(m => m.status === 'hired').length],
-  ] as const
+    stat('Kandidaten', () => true),
+    stat('Shortlist', a => a.status === 'shortlist'),
+    stat('In gesprek', a => a.status === 'interview'),
+    stat('Aangenomen', a => a.status === 'hired'),
+  ]
+  const strong = shown.filter(a => a.detail.score >= 90 && a.status !== 'rejected')
+  const unanswered = all.filter(a => a.status !== 'rejected' && a.status !== 'hired' && !a.messages.length)
+  const unread = all.filter(a => a.messages.some(m => m.sender_id === a.candidate.user_id && !m.read))
+  const activity = all
+    .flatMap(a => [
+      { key: a.id, at: a.matched_at, id: a.id, text: `${a.candidate.name} matchte op ${a.vacancy.title}`, detail: `${a.detail.score}% match` },
+      ...a.messages
+        .filter(m => m.sender_id === a.candidate.user_id)
+        .map(m => ({ key: m.id, at: m.created_at, id: a.id, text: `Bericht van ${a.candidate.name}`, detail: m.content })),
+    ])
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 6)
+  const open = all.find(a => a.id === openId)
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b p-4 flex flex-wrap items-center gap-4">
-        <h1 className="text-xl font-bold mr-auto">{data.company}</h1>
-        <Link href="/matches" className="text-sm text-gray-600 hover:text-black">Berichten</Link>
-        <Link href="/dashboard/ideal-candidates" className="text-sm text-gray-600 hover:text-black">Ideale kandidaten</Link>
-        <Link href="/settings" className="text-sm text-gray-600 hover:text-black">Instellingen</Link>
-        <Link href="/dashboard/vacancies/new" className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium">+ Vacature</Link>
-      </header>
+    <DashboardShell
+      title="Recruitment Overzicht"
+      subtitle="AI-powered matching voor slimmere beslissingen"
+      company={data?.company.name}
+      error={error}
+      actions={
+        <>
+          <select value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Periode" className="border rounded-lg px-3 py-2 text-sm bg-white">
+            <option value={30}>Laatste 30 dagen</option>
+            <option value={7}>Laatste 7 dagen</option>
+            <option value={90}>Laatste 90 dagen</option>
+          </select>
+          <Link href="/dashboard/vacancies/new" className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-700">+ Vacature</Link>
+        </>
+      }
+    >
+      {!data ? (
+        <p className="text-gray-500">Laden...</p>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            {stats.map(s => (
+              <Link key={s.label} href="/dashboard/candidates" className="bg-white rounded-xl p-4 border hover:shadow-sm">
+                <p className="text-gray-500 text-sm">{s.label}</p>
+                <div className="flex items-end justify-between mt-1">
+                  <p className="text-2xl font-bold">{s.value}</p>
+                  <span className={`text-sm ${s.change < 0 ? 'text-red-500' : 'text-green-600'}`} title="t.o.v. vorige periode">{s.change > 0 ? '+' : ''}{s.change}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
 
-      <main className="p-4 md:p-6 space-y-6">
-        {error && <p className="text-red-500">{error}</p>}
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {stats.map(([label, value]) => (
-            <div key={label} className="bg-white rounded-xl p-4 border">
-              <p className="text-gray-500 text-sm">{label}</p>
-              <p className="text-2xl font-bold mt-1">{value}</p>
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div className="xl:col-span-2 bg-white rounded-xl border">
+              <div className="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
+                <div className="flex items-center gap-3">
+                  <h3 className="font-semibold">Top Kandidaten</h3>
+                  <select value={vacancy} onChange={e => setVacancy(e.target.value)} aria-label="Vacature" className="text-sm border rounded-lg px-2 py-1 max-w-44">
+                    <option value="">Alle vacatures</option>
+                    {data.vacancies.map(v => <option key={v.id} value={v.id}>{v.title}</option>)}
+                  </select>
+                </div>
+                <div className="flex gap-2 text-xs">
+                  <span className="flex items-center gap-1"><span className="w-2 h-2 bg-green-500 rounded-full" /> 90%+</span>
+                  <span className="flex items-center gap-1"><span className="w-2 h-2 bg-purple-500 rounded-full" /> 70-89%</span>
+                  <span className="flex items-center gap-1"><span className="w-2 h-2 bg-gray-400 rounded-full" /> &lt;70%</span>
+                </div>
+              </div>
+              <div className="divide-y">
+                {shown.length === 0 && <p className="p-4 text-sm text-gray-500">Nog geen kandidaten. Zodra iemand naar rechts swipet zie je die hier.</p>}
+                {shown.slice(0, 6).map(a => (
+                  <button key={a.id} onClick={() => setOpenId(a.id)} className="w-full text-left p-4 flex items-center gap-3 hover:bg-gray-50">
+                    <span className={`w-3 h-3 shrink-0 rounded-full ${color(a.detail.score)[0]}`} />
+                    <span className="w-10 h-10 shrink-0 bg-gray-100 rounded-full flex items-center justify-center font-medium text-gray-600">{initials(a.candidate.name)}</span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block font-medium truncate">{a.candidate.name}</span>
+                      <span className="block text-sm text-gray-500 truncate">{a.vacancy.title} · {STAGE_LABEL[a.status]}</span>
+                    </span>
+                    <span className="hidden lg:flex gap-1">
+                      {(a.candidate.skills ?? []).slice(0, 2).map(s => <span key={s} className="text-xs bg-gray-100 px-2 py-1 rounded">{s}</span>)}
+                    </span>
+                    <span className={`font-semibold ${color(a.detail.score)[1]}`}>{a.detail.score}%</span>
+                  </button>
+                ))}
+              </div>
+              {shown.length > 6 && <Link href="/dashboard/candidates" className="block text-center text-sm text-purple-600 py-3 border-t">Bekijk alle {shown.length} kandidaten →</Link>}
             </div>
-          ))}
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          <section className="lg:col-span-2 bg-white rounded-xl border divide-y">
-            <h2 className="p-4 font-semibold">Kandidaten</h2>
-            {matches.length === 0 && <p className="p-4 text-sm text-gray-500">Nog geen kandidaten. Plaats een vacature; zodra iemand naar rechts swipet zie je die hier.</p>}
-            {matches.map(m => (
-              <div key={m.id} className="p-4 flex flex-wrap items-center gap-3">
-                <div className="mr-auto min-w-0">
-                  <p className="font-medium">{m.candidates.name} <span className="text-purple-600">{m.score}%</span></p>
-                  <p className="text-sm text-gray-500">{m.vacancy.title}{m.candidates.skills?.length ? ` · ${m.candidates.skills.join(', ')}` : ''}</p>
-                </div>
-                <Link href={`/chat?id=${m.id}`} className="text-sm text-purple-600 hover:underline">Chat</Link>
-                <select
-                  value={m.status}
-                  onChange={e => setStatus('matches', m.id, e.target.value)}
-                  aria-label={`Status van ${m.candidates.name}`}
-                  className="text-sm border rounded-lg px-2 py-1"
-                >
-                  <option value="matched">Match</option>
-                  <option value="hired">Aangenomen</option>
-                  <option value="rejected">Afgewezen</option>
-                </select>
+            <div className="bg-white rounded-xl border p-4 space-y-3 self-start">
+              <h3 className="font-semibold"><span className="text-purple-600">✨</span> AI Inzichten</h3>
+              <div className="bg-purple-50 rounded-lg p-4">
+                <p className="font-medium text-purple-900">{strong.length} {strong.length === 1 ? 'kandidaat matcht' : 'kandidaten matchen'} 90%+</p>
+                <p className="text-sm text-purple-700 mt-1">{strong[0] ? `Begin met ${strong[0].candidate.name} voor ${strong[0].vacancy.title}` : 'Voeg ideale kandidaten toe voor scherpere scores'}</p>
               </div>
-            ))}
-          </section>
-
-          <section className="bg-white rounded-xl border divide-y">
-            <h2 className="p-4 font-semibold">Vacatures</h2>
-            {data.vacancies.length === 0 && <p className="p-4 text-sm text-gray-500">Nog geen vacatures.</p>}
-            {data.vacancies.map(v => (
-              <div key={v.id} className="p-4 flex items-center gap-3">
-                <div className="mr-auto min-w-0">
-                  <p className="font-medium truncate">{v.title}</p>
-                  <p className="text-sm text-gray-500">{STATUS_LABEL[v.status] ?? v.status}</p>
-                </div>
-                <button
-                  onClick={() => setStatus('vacancies', v.id, v.status === 'active' ? 'paused' : 'active')}
-                  className="text-sm text-purple-600 hover:underline"
-                >
-                  {v.status === 'active' ? 'Pauzeren' : 'Activeren'}
+              {unread.length > 0 && (
+                <Link href="/matches" className="block bg-green-50 rounded-lg p-4 text-sm text-green-800 font-medium">💬 {unread.length} gesprek(ken) wachten op antwoord →</Link>
+              )}
+              {unanswered.length > 0 && (
+                <button onClick={() => setOpenId(unanswered[0].id)} className="block w-full text-left bg-orange-50 rounded-lg p-4 text-sm text-orange-800">
+                  <b>{unanswered.length}</b> matches zonder bericht. Start bij {unanswered[0].candidate.name} →
                 </button>
-              </div>
-            ))}
-          </section>
-        </div>
-      </main>
-    </div>
+              )}
+              <Link href="/dashboard/ideal-candidates" className="block text-center text-sm text-purple-600 border border-purple-200 rounded-lg py-2 hover:bg-purple-50">Ideale kandidaten instellen →</Link>
+            </div>
+          </div>
+
+          <div className="mt-6 bg-white rounded-xl border">
+            <div className="p-4 border-b"><h3 className="font-semibold">Recente activiteit</h3></div>
+            <div className="divide-y">
+              {activity.length === 0 && <p className="p-4 text-sm text-gray-500">Nog niets gebeurd.</p>}
+              {activity.map(item => (
+                <button key={item.key} onClick={() => setOpenId(item.id)} className="w-full text-left p-4 flex justify-between gap-3 hover:bg-gray-50">
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium">{item.text}</span>
+                    <span className="block text-xs text-gray-500 truncate">{item.detail}</span>
+                  </span>
+                  <span className="text-xs text-gray-400 whitespace-nowrap">{ago(item.at)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+      {open && <ApplicantSheet key={open.id} applicant={open} onClose={() => setOpenId('')} onStage={s => update('matches', open.id, { status: s })} onNote={n => saveNote(open.id, n)} />}
+    </DashboardShell>
   )
 }

@@ -26,7 +26,9 @@ export interface VacancyRow {
   salary_max: number | null
   experience_level: string
   status: string
-  companies?: { name: string } | null
+  contract_type?: string
+  created_at: string
+  companies?: { name: string; description?: string | null; website?: string | null } | null
 }
 
 export interface IdealRow {
@@ -37,6 +39,28 @@ export interface IdealRow {
 }
 
 export const REMOTE_LABEL: Record<string, string> = { remote: 'Remote', hybrid: 'Hybride', onsite: 'Op kantoor' }
+
+export const LEVEL_LABEL: Record<string, string> = { junior: 'Junior', medior: 'Medior', senior: 'Senior' }
+export const CONTRACT_LABEL: Record<string, string> = { vast: 'Vast', tijdelijk: 'Tijdelijk', freelance: 'Freelance', stage: 'Stage' }
+
+/** Pipeline stages, stored in matches.status */
+export const STAGES = [
+  ['matched', 'Nieuw'],
+  ['shortlist', 'Shortlist'],
+  ['interview', 'In gesprek'],
+  ['hired', 'Aangenomen'],
+  ['rejected', 'Afgewezen'],
+] as const
+
+export const initials = (name: string) => name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
+
+export function ago(iso: string) {
+  const min = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000))
+  if (min < 60) return `${min} min`
+  if (min < 1440) return `${Math.round(min / 60)} uur`
+  const days = Math.round(min / 1440)
+  return days === 1 ? '1 dag' : `${days} dagen`
+}
 
 export const splitSkills = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean)
 

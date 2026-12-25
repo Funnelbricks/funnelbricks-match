@@ -1,9 +1,8 @@
 import { calculateMatch } from './matching/engine'
 import type { CandidateRow, IdealRow, VacancyRow } from './types'
 
-export function matchScore(c: CandidateRow, v: VacancyRow, ideals: IdealRow[] = []) {
-  return Math.round(
-    calculateMatch(
+export function matchDetail(c: CandidateRow, v: VacancyRow, ideals: IdealRow[] = []) {
+  const result = calculateMatch(
       {
         id: c.id,
         skills: c.skills ?? [],
@@ -22,6 +21,12 @@ export function matchScore(c: CandidateRow, v: VacancyRow, ideals: IdealRow[] = 
         remoteType: v.remote_type,
         idealCandidates: ideals.map(i => ({ id: i.id, skills: i.skills, experienceLevel: i.experience_level })),
       },
-    ).score,
-  )
+    )
+  return {
+    ...result,
+    score: Math.round(result.score),
+    skillsDetail: result.breakdown.skillsDetail as { skill: string; match: 'direct' | 'inferred' | 'missing'; isMustHave: boolean }[],
+  }
 }
+
+export const matchScore = (c: CandidateRow, v: VacancyRow, ideals: IdealRow[] = []) => matchDetail(c, v, ideals).score

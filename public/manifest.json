@@ -1,10 +1,10 @@
 {
-  "name": "Funnelbricks",
-  "short_name": "Funnelbricks",
+  "name": "JobMatch",
+  "short_name": "JobMatch",
   "description": "Swipe. Match. Word aangenomen.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#ff6700",
+  "theme_color": "#22c55e",
   "icons": [{ "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

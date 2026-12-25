@@ -2,17 +2,19 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import { useSession } from '@/lib/session'
-import { splitSkills, type CandidateRow } from '@/lib/types'
+import { createClient } from '@/lib/supabase/client'
+import { LEVEL_LABEL, REMOTE_LABEL, initials, salaryText, type CandidateRow } from '@/lib/types'
 
-const FIELD = 'mt-1 w-full border border-gray-200 rounded-lg px-3 py-2'
+const FIELD = 'mt-1 w-full border rounded-lg px-3 py-2 text-gray-900'
+const CARD = 'bg-white rounded-xl border p-6'
 
 export default function ProfilePage() {
   const session = useSession('candidate')
   const [profile, setProfile] = useState<CandidateRow | null>(null)
-  const [skills, setSkills] = useState('')
-  const [stats, setStats] = useState({ swipes: 0, matches: 0 })
+  const [draft, setDraft] = useState<CandidateRow | null>(null)
+  const [skill, setSkill] = useState('')
+  const [stats, setStats] = useState({ swipes: 0, matches: 0, chats: 0 })
   const [status, setStatus] = useState('')
 
   useEffect(() => {
@@ -21,37 +23,51 @@ export default function ProfilePage() {
       const supabase = createClient()
       const [me, swipes, matches] = await Promise.all([
         supabase.from('candidates').select('*').eq('id', candidateId).single(),
-        supabase.from('swipes').select('*', { count: 'exact', head: true }).eq('candidate_id', candidateId),
-        supabase.from('matches').select('*', { count: 'exact', head: true }).eq('candidate_id', candidateId),
+        supabase.from('swipes').select('id').eq('candidate_id', candidateId),
+        supabase.from('matches').select('id, messages(id)').eq('candidate_id', candidateId),
       ])
       if (me.error) return setStatus(me.error.message)
-      setProfile(me.data)
-      setSkills((me.data.skills ?? []).join(', '))
-      setStats({ swipes: swipes.count ?? 0, matches: matches.count ?? 0 })
+      setProfile(me.data as CandidateRow)
+      const found = (matches.data ?? []) as { messages: unknown[] }[]
+      setStats({ swipes: swipes.data?.length ?? 0, matches: found.length, chats: found.filter(m => m.messages.length).length })
     }
     load(session.candidateId)
   }, [session])
 
   if (!profile) return <p className="p-4 text-gray-500">{status || 'Laden...'}</p>
 
-  const set = (patch: Partial<CandidateRow>) => setProfile({ ...profile, ...patch })
-  const num = (v: string) => (v ? Math.max(0, Math.round(Number(v))) : null)
-
-  async function save(e: React.FormEvent) {
-    e.preventDefault()
-    const { id, ...fields } = profile!
-    setStatus('Opslaan...')
-    const { error } = await createClient()
-      .from('candidates')
-      .update({ ...fields, skills: splitSkills(skills) })
-      .eq('id', id)
-    setStatus(error ? error.message : 'Opgeslagen ✓')
+  async function save(patch: Partial<CandidateRow>) {
+    const { error } = await createClient().from('candidates').update(patch).eq('id', profile!.id)
+    setStatus(error?.message ?? '')
+    if (!error) setProfile(prev => ({ ...prev!, ...patch }))
+    return !error
   }
 
+  const skills = profile.skills ?? []
+  const checks: [unknown, string][] = [
+    [profile.summary, 'een korte bio'],
+    [skills.length >= 3, 'minimaal 3 skills'],
+    [profile.location, 'je locatie'],
+    [profile.salary_min, 'je salariswens'],
+    [profile.cv_url, 'een link naar je CV'],
+    [profile.linkedin_url, 'je LinkedIn'],
+  ]
+  const missing = checks.filter(c => !c[0]).map(c => c[1])
+  const completeness = Math.round(((checks.length - missing.length + 1) / (checks.length + 1)) * 100)
+
+  async function addSkill(e: React.FormEvent) {
+    e.preventDefault()
+    const value = skill.trim()
+    if (!value || skills.some(s => s.toLowerCase() === value.toLowerCase())) return setSkill('')
+    if (await save({ skills: [...skills, value] })) setSkill('')
+  }
+
+  const set = (patch: Partial<CandidateRow>) => setDraft({ ...draft!, ...patch })
+  const num = (v: string) => (v ? Math.max(0, Math.round(Number(v))) : null)
   const text = (label: string, key: 'name' | 'location' | 'linkedin_url' | 'cv_url', type = 'text') => (
     <label className="block text-sm text-gray-500">
       {label}
-      <input type={type} value={profile![key] ?? ''} onChange={e => set({ [key]: e.target.value })} required={key === 'name'} className={FIELD} />
+      <input type={type} value={draft![key] ?? ''} onChange={e => set({ [key]: e.target.value })} required={key === 'name'} className={FIELD} />
     </label>
   )
 
@@ -62,55 +78,125 @@ export default function ProfilePage() {
         <Link href="/settings" className="text-gray-500" aria-label="Instellingen">⚙️</Link>
       </header>
 
-      <form onSubmit={save} className="max-w-2xl mx-auto p-4 space-y-4">
-        <div className="bg-white rounded-xl border p-6 grid grid-cols-2 gap-4 text-center">
-          <div><p className="text-2xl font-bold">{stats.swipes}</p><p className="text-sm text-gray-500">Swipes</p></div>
-          <div><p className="text-2xl font-bold">{stats.matches}</p><p className="text-sm text-gray-500">Matches</p></div>
+      <div className="max-w-2xl mx-auto p-4 space-y-6">
+        <div className="bg-white rounded-xl border overflow-hidden">
+          <div className="h-24 bg-gradient-to-r from-green-400 to-emerald-500" />
+          <div className="px-6 pb-6">
+            <div className="flex items-end gap-4 -mt-10">
+              <div className="w-20 h-20 shrink-0 rounded-full bg-white border-4 border-white shadow-lg flex items-center justify-center text-2xl font-bold text-gray-600">
+                {initials(profile.name)}
+              </div>
+              <div className="pb-2">
+                <h2 className="text-xl font-bold">{profile.name}</h2>
+                <p className="text-gray-500">{LEVEL_LABEL[profile.experience_level]}{profile.location ? ` · ${profile.location}` : ''}</p>
+              </div>
+            </div>
+            <div className="mt-4">
+              <div className="flex justify-between text-sm mb-1">
+                <span className="text-gray-500">Profiel compleetheid</span>
+                <span className="font-medium">{completeness}%</span>
+              </div>
+              <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div className="h-full bg-green-500 rounded-full" style={{ width: `${completeness}%` }} />
+              </div>
+              {missing.length > 0 && <p className="text-xs text-gray-500 mt-2">Voeg {missing[0]} toe voor betere matches.</p>}
+            </div>
+          </div>
         </div>
 
-        <div className="bg-white rounded-xl border p-6 space-y-4">
-          {text('Naam', 'name')}
-          <label className="block text-sm text-gray-500">
-            Over mij
-            <textarea value={profile.summary ?? ''} onChange={e => set({ summary: e.target.value })} className={`${FIELD} h-24`} />
-          </label>
-          <label className="block text-sm text-gray-500">
-            Skills (komma gescheiden)
-            <input value={skills} onChange={e => setSkills(e.target.value)} placeholder="React, TypeScript" className={FIELD} />
-          </label>
-          {text('Locatie', 'location')}
-          <div className="grid grid-cols-2 gap-4">
+        {status && <p className="text-sm text-red-600" role="alert">{status}</p>}
+
+        {draft ? (
+          <form
+            onSubmit={async e => {
+              e.preventDefault()
+              const { name, summary, location, experience_level, remote_preference, salary_min, salary_max, linkedin_url, cv_url } = draft
+              if (await save({ name, summary, location, experience_level, remote_preference, salary_min, salary_max, linkedin_url, cv_url })) setDraft(null)
+            }}
+            className={`${CARD} space-y-4`}
+          >
+            {text('Naam', 'name')}
             <label className="block text-sm text-gray-500">
-              Ervaring
-              <select value={profile.experience_level} onChange={e => set({ experience_level: e.target.value })} className={FIELD}>
-                <option value="junior">Junior</option>
-                <option value="medior">Medior</option>
-                <option value="senior">Senior</option>
-              </select>
+              Over mij
+              <textarea value={draft.summary ?? ''} onChange={e => set({ summary: e.target.value })} className={`${FIELD} h-28`} />
             </label>
-            <label className="block text-sm text-gray-500">
-              Werkwijze
-              <select value={profile.remote_preference} onChange={e => set({ remote_preference: e.target.value })} className={FIELD}>
-                <option value="remote">Remote</option>
-                <option value="hybrid">Hybride</option>
-                <option value="onsite">Op kantoor</option>
-              </select>
-            </label>
-            <label className="block text-sm text-gray-500">
-              Salaris min (p/m)
-              <input type="number" min="0" value={profile.salary_min ?? ''} onChange={e => set({ salary_min: num(e.target.value) })} className={FIELD} />
-            </label>
-            <label className="block text-sm text-gray-500">
-              Salaris max (p/m)
-              <input type="number" min="0" value={profile.salary_max ?? ''} onChange={e => set({ salary_max: num(e.target.value) })} className={FIELD} />
-            </label>
+            {text('Locatie', 'location')}
+            <div className="grid grid-cols-2 gap-4">
+              {([['experience_level', 'Ervaring', LEVEL_LABEL], ['remote_preference', 'Werkwijze', REMOTE_LABEL]] as const).map(([key, label, options]) => (
+                <label key={key} className="block text-sm text-gray-500">
+                  {label}
+                  <select value={draft[key]} onChange={e => set({ [key]: e.target.value })} className={FIELD}>
+                    {Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                  </select>
+                </label>
+              ))}
+              {([['salary_min', 'Salaris min (p/m)'], ['salary_max', 'Salaris max (p/m)']] as const).map(([key, label]) => (
+                <label key={key} className="block text-sm text-gray-500">
+                  {label}
+                  <input type="number" min="0" value={draft[key] ?? ''} onChange={e => set({ [key]: num(e.target.value) })} className={FIELD} />
+                </label>
+              ))}
+            </div>
+            {text('LinkedIn URL', 'linkedin_url', 'url')}
+            {text('Link naar je CV', 'cv_url', 'url')}
+            <div className="flex gap-3">
+              <button type="button" onClick={() => setDraft(null)} className="flex-1 bg-gray-100 py-3 rounded-lg font-medium">Annuleren</button>
+              <button className="flex-1 bg-black text-white py-3 rounded-lg font-medium">Opslaan</button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <div className={CARD}>
+              <h3 className="font-semibold mb-2">Over mij</h3>
+              <p className="text-gray-600 whitespace-pre-line">{profile.summary || 'Nog niets ingevuld.'}</p>
+            </div>
+            <div className={CARD}>
+              <h3 className="font-semibold mb-3">Details</h3>
+              <div className="space-y-3">
+                {[
+                  ['Locatie', profile.location || '-'],
+                  ['Ervaring', LEVEL_LABEL[profile.experience_level]],
+                  ['Werkwijze', REMOTE_LABEL[profile.remote_preference]],
+                  ['Salaris', salaryText(profile.salary_min, profile.salary_max)],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-3">
+                    <span className="text-gray-500">{label}</span>
+                    <span className="text-right">{value}</span>
+                  </div>
+                ))}
+              </div>
+              <button onClick={() => setDraft(profile)} className="mt-4 w-full border rounded-lg py-2 font-medium">Profiel bewerken</button>
+            </div>
+          </>
+        )}
+
+        <div className={CARD}>
+          <h3 className="font-semibold mb-3">Skills</h3>
+          <div className="flex flex-wrap gap-2">
+            {skills.map(s => (
+              <button key={s} onClick={() => save({ skills: skills.filter(x => x !== s) })} aria-label={`${s} verwijderen`} className="bg-gray-100 px-3 py-1.5 rounded-full text-sm">
+                {s} <span className="text-gray-400">×</span>
+              </button>
+            ))}
           </div>
-          {text('LinkedIn URL', 'linkedin_url', 'url')}
-          {text('Link naar je CV', 'cv_url', 'url')}
-          <button className="w-full bg-black text-white py-3 rounded-lg font-medium">Opslaan</button>
-          {status && <p className="text-sm text-gray-600" role="status">{status}</p>}
+          <form onSubmit={addSkill} className="mt-3 flex gap-2">
+            <input value={skill} onChange={e => setSkill(e.target.value)} placeholder="Skill toevoegen" aria-label="Skill toevoegen" className="flex-1 min-w-0 border border-dashed rounded-full px-4 py-1.5 text-sm" />
+            <button className="bg-green-500 text-white px-4 rounded-full text-sm font-medium">+ Toevoegen</button>
+          </form>
         </div>
-      </form>
+
+        <div className={CARD}>
+          <h3 className="font-semibold mb-3">Statistieken</h3>
+          <div className="grid grid-cols-3 gap-4 text-center">
+            {[['Swipes', stats.swipes], ['Matches', stats.matches], ['Gesprekken', stats.chats]].map(([label, value]) => (
+              <div key={label}>
+                <p className="text-2xl font-bold">{value}</p>
+                <p className="text-sm text-gray-500">{label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

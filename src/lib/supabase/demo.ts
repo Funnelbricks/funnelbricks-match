@@ -3,41 +3,87 @@
 // Covers only the calls this app makes; delete once demo mode is no longer wanted.
 type Row = Record<string, any>
 
-const KEY = 'fb-demo-v1'
+const KEY = 'fb-demo-v2'
 const ROLE = 'fb-demo-role'
 const now = () => new Date().toISOString()
 const uid = () => Math.random().toString(36).slice(2)
 
+const ago = (days: number) => new Date(Date.now() - days * 864e5).toISOString()
+
 function seed(): Record<string, Row[]> {
-  const vac = (id: string, company_id: string, title: string, skills: string[], min: number, max: number, location: string, description: string) =>
-    ({ id, company_id, title, description, skills, must_have_skills: skills.slice(0, 1), location, remote_type: 'hybrid', salary_min: min, salary_max: max, experience_level: 'medior', status: 'active', created_at: now() })
-  const cand = (id: string, user_id: string, name: string, skills: string[], experience_level = 'medior') =>
-    ({ id, user_id, name, skills, experience_level, remote_preference: 'hybrid', salary_min: 3800, salary_max: 5000, location: 'Amsterdam', summary: 'Voorbeeldprofiel.', photo_url: null, linkedin_url: null, cv_url: null })
+  const vac = (id: string, company_id: string, title: string, skills: string[], min: number, max: number, location: string, remote_type: string, experience_level: string, age: number, description: string) =>
+    ({ id, company_id, title, description, skills, must_have_skills: skills.slice(0, 1), location, remote_type, salary_min: min, salary_max: max, experience_level, contract_type: 'vast', status: 'active', created_at: ago(age) })
+  const company = (id: string, name: string, description: string) => ({ id, name, description, website: null })
+
+  const vacancies = [
+    vac('v1', 'c1', 'Senior Frontend Developer', ['React', 'TypeScript', 'Next.js'], 4500, 6000, 'Amsterdam', 'hybrid', 'senior', 3, 'Bouw de toekomst van e-commerce. Werken met een team van 8 developers aan een platform met 2M gebruikers.'),
+    vac('v2', 'c1', 'Frontend Developer', ['React', 'TypeScript'], 3800, 5000, 'Amsterdam', 'hybrid', 'medior', 12, 'Werk aan ons klantportaal: van design tot productie, in korte sprints.'),
+    vac('v3', 'c1', 'UX Designer', ['Figma', 'User Research'], 3600, 4800, 'Amsterdam', 'hybrid', 'medior', 20, 'Je onderzoekt, ontwerpt en test samen met developers en klanten.'),
+    vac('v4', 'c1', 'Backend Developer', ['Node.js', 'PostgreSQL', 'AWS'], 4300, 5800, 'Amsterdam', 'hybrid', 'medior', 25, 'Ontwerp API’s die piekverkeer aankunnen.'),
+    vac('v5', 'c2', 'Fullstack Engineer', ['Python', 'React', 'PostgreSQL'], 4200, 5500, 'Remote', 'remote', 'medior', 1, 'Scale onze data pipeline. Van 1M naar 10M events per dag.'),
+    vac('v6', 'c3', 'Product Designer', ['Figma', 'User Research'], 3800, 5000, 'Rotterdam', 'hybrid', 'medior', 5, 'Design producten die mensen écht gebruiken. Directe impact op 500k users.'),
+    vac('v7', 'c4', 'Cloud Engineer', ['Go', 'Kubernetes', 'AWS'], 4800, 6200, 'Utrecht', 'hybrid', 'senior', 2, 'Bouw infrastructure die nooit down gaat. 99.99% uptime is ons doel.'),
+    vac('v8', 'c5', 'ML Engineer', ['Python', 'PyTorch', 'MLOps'], 5000, 7000, 'Amsterdam', 'remote', 'senior', 4, 'Train models die de industrie veranderen. Series A, 20 personen.'),
+    vac('v9', 'c2', 'Junior Data Analyst', ['SQL', 'Python'], 2800, 3600, 'Den Haag', 'hybrid', 'junior', 8, 'Maak van ruwe data dashboards waar teams op sturen.'),
+    vac('v10', 'c3', 'React Native Developer', ['React', 'TypeScript'], 4000, 5200, 'Eindhoven', 'onsite', 'medior', 9, 'Bouw onze mobiele app voor 100k gebruikers.'),
+  ]
+
+  // name, skills, level, city, vacancy, stage, days since match
+  const people: [string, string[], string, string, string, string, number][] = [
+    ['Mark Jansen', ['Python', 'React', 'PostgreSQL'], 'senior', 'Utrecht', 'v1', 'matched', 0.2],
+    ['Sophie Bakker', ['Figma', 'User Research'], 'medior', 'Haarlem', 'v3', 'shortlist', 1],
+    ['Tom Hendriks', ['Node.js', 'PostgreSQL', 'AWS'], 'medior', 'Amersfoort', 'v4', 'interview', 3],
+    ['Emma Visser', ['Vue.js', 'JavaScript'], 'junior', 'Leiden', 'v2', 'matched', 2],
+    ['Daan de Boer', ['React', 'TypeScript', 'Next.js'], 'senior', 'Amsterdam', 'v1', 'interview', 6],
+    ['Noor el Amrani', ['React', 'TypeScript', 'Tailwind CSS'], 'medior', 'Amsterdam', 'v2', 'shortlist', 4],
+    ['Lucas Peters', ['Java', 'PostgreSQL'], 'medior', 'Zaandam', 'v4', 'rejected', 11],
+    ['Julia Smit', ['Figma', 'Prototyping'], 'junior', 'Almere', 'v3', 'matched', 8],
+    ['Finn Mulder', ['React', 'JavaScript', 'CSS'], 'medior', 'Hilversum', 'v2', 'hired', 27],
+    ['Sara Yilmaz', ['Node.js', 'TypeScript', 'AWS'], 'senior', 'Rotterdam', 'v4', 'shortlist', 16],
+    ['Bram Kuipers', ['Angular', 'TypeScript'], 'senior', 'Alkmaar', 'v1', 'matched', 41],
+    ['Mila Vos', ['User Research', 'Figma'], 'senior', 'Amsterdam', 'v3', 'interview', 38],
+  ]
+  const candidate = (id: string, user_id: string, name: string, skills: string[], experience_level: string, location: string) =>
+    ({ id, user_id, name, skills, experience_level, remote_preference: 'hybrid', salary_min: experience_level === 'junior' ? 3000 : experience_level === 'medior' ? 3900 : 4600, salary_max: experience_level === 'junior' ? 3800 : experience_level === 'medior' ? 5200 : 6200, location, summary: `${name.split(' ')[0]} werkt graag in een klein team en is sterk in ${skills.slice(0, 2).join(' en ')}.`, photo_url: null, linkedin_url: null, cv_url: null })
+
+  const message = (id: string, match_id: string, sender_id: string, content: string, days: number, seen = true) =>
+    ({ id, match_id, sender_id, content, read: seen, created_at: ago(days) })
+
   return {
     users: [
       { id: 'demo-candidate', role: 'candidate', onboarding_completed: true },
       { id: 'demo-company', role: 'company_admin', onboarding_completed: true },
     ],
-    companies: [{ id: 'c1', name: 'Voorbeeld BV' }, { id: 'c2', name: 'DataFlow (voorbeeld)' }],
+    companies: [
+      company('c1', 'TechCorp', 'E-commerce platform uit Amsterdam met 60 collega’s. Veel autonomie, weinig meetings.'),
+      company('c2', 'DataFlow', 'Data-infrastructuur voor scale-ups. Remote first.'),
+      company('c3', 'DesignLab', 'Productstudio in Rotterdam.'),
+      company('c4', 'CloudScale', 'Managed cloud voor bedrijven die niet offline mogen.'),
+      company('c5', 'AIStartup', 'Series A, 20 mensen, toegepaste machine learning.'),
+    ],
     company_members: [{ id: 'm1', company_id: 'c1', user_id: 'demo-company' }],
     candidates: [
-      cand('k1', 'demo-candidate', 'Lisa de Vries', ['React', 'TypeScript', 'Next.js']),
-      cand('k2', 'u2', 'Mark Jansen', ['Python', 'React', 'PostgreSQL'], 'senior'),
-      cand('k3', 'u3', 'Sophie Bakker', ['Figma', 'User Research']),
+      { ...candidate('k0', 'demo-candidate', 'Lisa de Vries', ['React', 'TypeScript', 'Next.js', 'Tailwind CSS'], 'medior', 'Amsterdam'), summary: 'Frontend developer met 4 jaar ervaring. Bouwt graag snelle en gebruiksvriendelijke webapplicaties.' },
+      ...people.map(([name, skills, level, city], i) => candidate(`k${i + 1}`, `u${i + 1}`, name, skills, level, city)),
     ],
-    vacancies: [
-      vac('v1', 'c1', 'Frontend Developer', ['React', 'TypeScript'], 4000, 5500, 'Amsterdam', 'Bouw mee aan ons klantportaal in een klein team.'),
-      vac('v2', 'c1', 'Product Designer', ['Figma', 'User Research'], 3800, 5000, 'Rotterdam', 'Ontwerp producten die mensen dagelijks gebruiken.'),
-      vac('v3', 'c2', 'Backend Developer', ['Node.js', 'PostgreSQL'], 4500, 6000, 'Utrecht', 'Schaal onze datapipeline.'),
-      vac('v4', 'c2', 'Fullstack Engineer', ['Python', 'React'], 4200, 5500, 'Remote', 'Van API tot interface.'),
+    vacancies,
+    swipes: [
+      ...people.map((p, i) => ({ id: `s${i}`, candidate_id: `k${i + 1}`, vacancy_id: p[4], direction: 'right', created_at: ago(p[6]) })),
+      ...Array.from({ length: 40 }, (_, i) => ({ id: `n${i}`, candidate_id: `o${i}`, vacancy_id: `v${(i % 4) + 1}`, direction: 'left', created_at: ago(i) })),
+      { id: 'me1', candidate_id: 'k0', vacancy_id: 'v9', direction: 'left', created_at: ago(1) },
+      { id: 'me2', candidate_id: 'k0', vacancy_id: 'v3', direction: 'left', created_at: ago(2) },
     ],
-    swipes: [],
-    matches: [
-      { id: 'x1', candidate_id: 'k2', vacancy_id: 'v1', status: 'matched', matched_at: now() },
-      { id: 'x2', candidate_id: 'k3', vacancy_id: 'v2', status: 'matched', matched_at: now() },
+    matches: people.map((p, i) => ({ id: `x${i + 1}`, candidate_id: `k${i + 1}`, vacancy_id: p[4], status: p[5], matched_at: ago(p[6]) })),
+    messages: [
+      message('b1', 'x1', 'u1', 'Hoi! Ik hoor graag meer over de rol.', 0.1, false),
+      message('b2', 'x3', 'demo-company', 'Hoi Tom, heb je donderdag tijd voor een kennismaking?', 2),
+      message('b3', 'x3', 'u3', 'Ja, na 14:00 schikt goed.', 1.8, false),
+      message('b4', 'x5', 'demo-company', 'Leuk gesprek vanochtend, we plannen de tweede ronde.', 3),
+      message('b5', 'x9', 'u9', 'Super, ik kijk uit naar de start!', 20),
     ],
-    messages: [{ id: 'b1', match_id: 'x1', sender_id: 'u2', content: 'Hoi! Ik hoor graag meer over de rol.', read: false, created_at: now() }],
     ideal_candidates: [],
+    saved_vacancies: [{ id: 'f1', candidate_id: 'k0', vacancy_id: 'v8', created_at: ago(1) }],
+    match_notes: [{ match_id: 'x5', note: 'Sterk op architectuur. Salaris bespreken.' }],
   }
 }
 
@@ -66,6 +112,7 @@ function query(table: string) {
   let op = 'select'
   let payload: Row = {}
   let single = false
+  let conflict = ''
   let sort: [string, boolean] | null = null
   const filters: [string, unknown][] = []
 
@@ -73,7 +120,7 @@ function query(table: string) {
     const db = read()
     const hit = (r: Row) => filters.every(([k, v]) => r[k] === v)
     let rows: Row[]
-    const existing = op === 'upsert' ? db[table].find(r => r.user_id === payload.user_id) : undefined
+    const existing = op === 'upsert' ? db[table].find(r => r[conflict] === payload[conflict]) : undefined
     if (existing) {
       rows = [Object.assign(existing, payload)]
     } else if (op === 'insert' || op === 'upsert') {
@@ -105,7 +152,7 @@ function query(table: string) {
   const q: any = {
     select: () => q,
     insert: (p: Row) => ((op = 'insert'), (payload = p), q),
-    upsert: (p: Row) => ((op = 'upsert'), (payload = p), q),
+    upsert: (p: Row, o: { onConflict: string }) => ((op = 'upsert'), (payload = p), (conflict = o.onConflict), q),
     update: (p: Row) => ((op = 'update'), (payload = p), q),
     delete: () => ((op = 'delete'), q),
     eq: (k: string, v: unknown) => (filters.push([k, v]), q),
@@ -130,11 +177,20 @@ export const demoClient = {
   from: query,
   channel: () => channel,
   removeChannel: () => {},
-  rpc: (_: string, { p_match_id }: { p_match_id: string }) =>
+  rpc: (name: string, args?: { p_match_id: string }) =>
     Promise.resolve().then(() => {
       const db = read()
-      db.messages.filter(m => m.match_id === p_match_id && m.sender_id !== me()?.id).forEach(m => (m.read = true))
+      if (name === 'vacancy_stats')
+        return {
+          data: db.vacancies.map(v => {
+            const seen = db.swipes.filter(s => s.vacancy_id === v.id)
+            return { vacancy_id: v.id, seen: seen.length, liked: seen.filter(s => s.direction === 'right').length }
+          }),
+          error: null,
+        }
+      db.messages.filter(m => m.match_id === args?.p_match_id && m.sender_id !== me()?.id).forEach(m => (m.read = true))
       write(db)
+      return { data: null, error: null }
     }),
   auth: {
     getUser: async () => ({ data: { user: me() }, error: null }),

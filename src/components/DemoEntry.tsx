@@ -15,7 +15,7 @@ export default function DemoEntry() {
       <button onClick={() => open('candidate')} className="w-full bg-black text-white py-3 rounded-xl font-medium">
         Bekijk de app (kandidaat)
       </button>
-      <button onClick={() => open('company')} className="w-full bg-orange-500 text-white py-3 rounded-xl font-medium">
+      <button onClick={() => open('company')} className="w-full bg-purple-600 text-white py-3 rounded-xl font-medium">
         Bekijk het bedrijfsdashboard
       </button>
       <p className="text-sm text-gray-500">Demo met voorbeelddata, alleen in jouw browser.</p>
