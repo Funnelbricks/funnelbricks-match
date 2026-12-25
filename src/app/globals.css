@@ -33,3 +33,12 @@
 :root {
   color-scheme: only light;
 }
+
+/* Tailwind 4 draws plain `border` in the text colour (black) */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-gray-200);
+  }
+}
