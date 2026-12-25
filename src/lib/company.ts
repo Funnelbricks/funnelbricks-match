@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import type { Stamps } from '@/lib/ratios'
 import { matchDetail } from '@/lib/score'
 import { useSession } from '@/lib/session'
 import { createClient } from '@/lib/supabase/client'
@@ -17,6 +18,7 @@ export interface Applicant {
   id: string
   status: string
   matched_at: string
+  stamps: Stamps
   vacancy: VacancyRow
   candidate: CandidateRow & { user_id: string }
   messages: { id: string; sender_id: string; content: string; created_at: string; read: boolean }[]
@@ -43,7 +45,7 @@ export function useCompany() {
     const [company, vacancies, matches, ideals, notes, stats] = await Promise.all([
       supabase.from('companies').select('*').eq('id', session.companyId).single(),
       supabase.from('vacancies').select('*').eq('company_id', session.companyId).order('created_at', { ascending: false }),
-      supabase.from('matches').select('id, status, matched_at, vacancy_id, candidates(*), messages(*)'),
+      supabase.from('matches').select('id, status, matched_at, vacancy_id, shortlisted_at, interviewed_at, offered_at, hired_at, candidates(*), messages(*)'),
       supabase.from('ideal_candidates').select('*').eq('company_id', session.companyId),
       supabase.from('match_notes').select('*'),
       supabase.rpc('vacancy_stats'),
@@ -52,7 +54,7 @@ export function useCompany() {
     if (failed) return setError(failed.message)
 
     const byId = new Map((vacancies.data as VacancyRow[]).map(v => [v.id, v]))
-    type M = Pick<Applicant, 'id' | 'status' | 'matched_at' | 'messages'> & { vacancy_id: string; candidates: Applicant['candidate'] }
+    type M = Pick<Applicant, 'id' | 'status' | 'matched_at' | 'messages'> & Stamps & { vacancy_id: string; candidates: Applicant['candidate'] }
     setData({
       company: company.data as Company,
       vacancies: vacancies.data as VacancyRow[],
@@ -63,6 +65,7 @@ export function useCompany() {
           id: m.id,
           status: m.status,
           matched_at: m.matched_at,
+          stamps: { shortlisted_at: m.shortlisted_at, interviewed_at: m.interviewed_at, offered_at: m.offered_at, hired_at: m.hired_at },
           messages: m.messages,
           candidate: m.candidates,
           vacancy: byId.get(m.vacancy_id)!,

@@ -1,9 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Stand-in for Supabase so the hosted app is clickable before a database exists.
 // Covers only the calls this app makes; delete once demo mode is no longer wanted.
+import { stageStamps } from '@/lib/ratios'
+
 type Row = Record<string, any>
 
-const KEY = 'fb-demo-v3'
+const KEY = 'fb-demo-v4'
 const ROLE = 'fb-demo-role'
 const now = () => new Date().toISOString()
 const uid = () => Math.random().toString(36).slice(2)
@@ -17,7 +19,7 @@ function seed(): Record<string, Row[]> {
 
   const vacancies = [
     vac('v1', 'c1', 'Senior Frontend Developer', ['React', 'TypeScript', 'Next.js'], 4500, 6000, 'Amsterdam', 'hybrid', 'senior', 3, 'Bouw de toekomst van e-commerce. Werken met een team van 8 developers aan een platform met 2M gebruikers.'),
-    vac('v2', 'c1', 'Frontend Developer', ['React', 'TypeScript'], 3800, 5000, 'Amsterdam', 'hybrid', 'medior', 12, 'Werk aan ons klantportaal: van design tot productie, in korte sprints.'),
+    vac('v2', 'c1', 'Frontend Developer', ['React', 'TypeScript'], 3800, 5000, 'Amsterdam', 'hybrid', 'medior', 26, 'Werk aan ons klantportaal: van design tot productie, in korte sprints.'),
     vac('v3', 'c1', 'UX Designer', ['Figma', 'User Research'], 3600, 4800, 'Amsterdam', 'hybrid', 'medior', 20, 'Je onderzoekt, ontwerpt en test samen met developers en klanten.'),
     vac('v4', 'c1', 'Backend Developer', ['Node.js', 'PostgreSQL', 'AWS'], 4300, 5800, 'Amsterdam', 'hybrid', 'medior', 25, 'Ontwerp API’s die piekverkeer aankunnen.'),
     vac('v5', 'c2', 'Fullstack Engineer', ['Python', 'React', 'PostgreSQL'], 4200, 5500, 'Remote', 'remote', 'medior', 1, 'Scale onze data pipeline. Van 1M naar 10M events per dag.'),
@@ -38,10 +40,10 @@ function seed(): Record<string, Row[]> {
     ['Noor el Amrani', ['React', 'TypeScript', 'Tailwind CSS'], 'medior', 'Amsterdam', 'v2', 'shortlist', 4],
     ['Lucas Peters', ['Java', 'PostgreSQL'], 'medior', 'Zaandam', 'v4', 'rejected', 11],
     ['Julia Smit', ['Figma', 'Prototyping'], 'junior', 'Almere', 'v3', 'matched', 8],
-    ['Finn Mulder', ['React', 'JavaScript', 'CSS'], 'medior', 'Hilversum', 'v2', 'hired', 27],
+    ['Finn Mulder', ['React', 'JavaScript', 'CSS'], 'medior', 'Hilversum', 'v2', 'hired', 8],
     ['Sara Yilmaz', ['Node.js', 'TypeScript', 'AWS'], 'senior', 'Rotterdam', 'v4', 'shortlist', 16],
     ['Bram Kuipers', ['Angular', 'TypeScript'], 'senior', 'Alkmaar', 'v1', 'matched', 41],
-    ['Mila Vos', ['User Research', 'Figma'], 'senior', 'Amsterdam', 'v3', 'interview', 38],
+    ['Mila Vos', ['User Research', 'Figma'], 'senior', 'Amsterdam', 'v3', 'offer', 38],
   ]
   const candidate = (id: string, user_id: string, name: string, skills: string[], experience_level: string, location: string) =>
     ({ id, user_id, name, skills, experience_level, remote_preference: 'hybrid', salary_min: experience_level === 'junior' ? 3000 : experience_level === 'medior' ? 3900 : 4600, salary_max: experience_level === 'junior' ? 3800 : experience_level === 'medior' ? 5200 : 6200, location, summary: `${name.split(' ')[0]} werkt graag in een klein team en is sterk in ${skills.slice(0, 2).join(' en ')}.`, photo_url: null, linkedin_url: null, cv_url: null })
@@ -76,7 +78,12 @@ function seed(): Record<string, Row[]> {
     ],
     matches: [
       { id: 'x0', candidate_id: 'k0', vacancy_id: 'v10', status: 'matched', matched_at: ago(1) },
-      ...people.map((p, i) => ({ id: `x${i + 1}`, candidate_id: `k${i + 1}`, vacancy_id: p[4], status: p[5], matched_at: ago(p[6]) })),
+      ...people.map((p, i) => ({
+        id: `x${i + 1}`, candidate_id: `k${i + 1}`, vacancy_id: p[4], status: p[5], matched_at: ago(p[6]),
+        ...stageStamps({}, p[5], ago(p[6] / 2)),
+        // Lucas was declined after being shortlisted
+        ...(p[5] === 'rejected' ? { shortlisted_at: ago(p[6] / 2) } : {}),
+      })),
     ],
     messages: [
       message('b0', 'x0', 'u-designlab', 'Hoi Lisa, leuk dat je interesse hebt! Zullen we deze week bellen?', 0.3, false),
@@ -142,7 +149,7 @@ function query(table: string) {
       rows = [row]
     } else {
       rows = db[table].filter(hit)
-      if (op === 'update') rows.forEach(r => Object.assign(r, payload))
+      if (op === 'update') rows.forEach(r => Object.assign(r, payload, table === 'matches' && payload.status ? stageStamps(r, payload.status) : {}))
       if (op === 'delete') db[table] = db[table].filter(r => !hit(r))
     }
     if (op !== 'select') write(db)

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import ApplicantSheet from '@/components/ApplicantSheet'
 import DashboardShell from '@/components/DashboardShell'
+import Ratios, { DropOff } from '@/components/Ratios'
 import Wave, { Dial } from '@/components/Wave'
 import { useCompany, type Applicant } from '@/lib/company'
 import { STAGES, ago, greeting, initials } from '@/lib/types'
@@ -87,6 +88,11 @@ export default function DashboardPage() {
                 </div>
               </Link>
             ))}
+          </div>
+
+          <DropOff data={data} />
+          <div className="mb-6">
+            <Ratios data={data} />
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

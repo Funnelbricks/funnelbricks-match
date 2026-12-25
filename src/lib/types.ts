@@ -48,6 +48,7 @@ export const STAGES = [
   ['matched', 'Nieuw'],
   ['shortlist', 'Shortlist'],
   ['interview', 'In gesprek'],
+  ['offer', 'Aanbod'],
   ['hired', 'Aangenomen'],
   ['rejected', 'Afgewezen'],
 ] as const

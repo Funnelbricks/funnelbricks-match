@@ -77,6 +77,30 @@ assert.equal(streak([day(0), day(1), day(2), day(4)]), 3)
 assert.equal(streak([day(1)]), 1)
 assert.equal(streak([day(2)]), 0)
 
+// Stage moments + ratios
+const stamps = async () => (await as(boss, `SELECT shortlisted_at, interviewed_at, offered_at, hired_at FROM matches`))[0]
+await as(boss, `UPDATE matches SET status = 'offer' WHERE id = $1`, [match.id])
+let t = await stamps()
+assert.ok(t.shortlisted_at && t.interviewed_at && t.offered_at && !t.hired_at, 'skipped stages count as reached')
+await as(boss, `UPDATE matches SET status = 'rejected' WHERE id = $1`, [match.id])
+assert.ok((await stamps()).offered_at, 'a declined offer stays an offer')
+await as(boss, `UPDATE matches SET status = 'shortlist' WHERE id = $1`, [match.id])
+assert.equal((await stamps()).offered_at, null, 'moving back corrects the history')
+
+const { ratios, stageStamps } = await import('../../src/lib/ratios.ts')
+assert.deepEqual(stageStamps({ shortlisted_at: 'a' }, 'interview', 'b'), { shortlisted_at: 'a', interviewed_at: 'b', offered_at: null, hired_at: null })
+assert.deepEqual(stageStamps({ offered_at: 'a' }, 'rejected'), {})
+const m = over => ({ vacancyId: 'v', status: 'matched', ...over })
+const all = { shortlisted_at: day(5), interviewed_at: day(4), offered_at: day(3) }
+const r = ratios({ liked: 10, vacancies: [{ id: 'v', created_at: day(20) }], matches: [m({ ...all, hired_at: day(0), status: 'hired' }), m({ ...all, status: 'offer' }), m(), m(), m(), m(), m(), m()] })
+assert.equal(r.matchRate, 80)
+assert.equal(r.shortlistRate, 25)
+assert.equal(r.interviewRate, 100)
+assert.equal(r.offerAcceptance, 50)
+assert.equal(r.timeToFill, 20)
+assert.deepEqual(r.biggest, { from: 'Match', to: 'Shortlist', lost: 75 })
+assert.equal(ratios({ liked: 0, vacancies: [], matches: [] }).shortlistRate, null)
+
 // An outsider gets nothing
 for (const t of ['matches', 'messages', 'candidates', 'company_members', 'swipes', 'ideal_candidates', 'saved_vacancies', 'match_notes', 'chat_overview'])
   assert.equal((await as(eve, `SELECT * FROM ${t}`)).length, 0, `eve reads ${t}`)
