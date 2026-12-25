@@ -42,7 +42,7 @@ export interface IdealRow {
   experience_level: string
 }
 
-export const REMOTE_LABEL: Record<string, string> = { remote: 'Remote', hybrid: 'Hybride', onsite: 'Op kantoor' }
+export const REMOTE_LABEL: Record<string, string> = { remote: 'Remote', hybrid: 'Hybride', onsite: 'Op locatie' }
 
 export const LEVEL_LABEL: Record<string, string> = { junior: 'Junior', medior: 'Medior', senior: 'Senior' }
 export const CONTRACT_LABEL: Record<string, string> = { vast: 'Vast', tijdelijk: 'Tijdelijk', freelance: 'Freelance', stage: 'Stage' }

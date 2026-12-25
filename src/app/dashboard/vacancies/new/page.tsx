@@ -118,7 +118,7 @@ export default function NewVacancyPage() {
               >
                 <option value="remote">Remote</option>
                 <option value="hybrid">Hybrid</option>
-                <option value="onsite">Op kantoor</option>
+                <option value="onsite">Op locatie</option>
               </select>
             </div>
           </div>
