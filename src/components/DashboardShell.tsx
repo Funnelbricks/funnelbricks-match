@@ -3,17 +3,9 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { FloatingNav } from '@/components/BottomNav'
-import Icon, { type IconName } from '@/components/Icon'
+import Icon from '@/components/Icon'
 import Logo from '@/components/Logo'
-
-const NAV: [string, IconName, string][] = [
-  ['/dashboard', 'home', 'Overzicht'],
-  ['/dashboard/vacancies', 'case', 'Vacatures'],
-  ['/dashboard/candidates', 'people', 'Kandidaten'],
-  ['/matches', 'chat', 'Berichten'],
-  ['/dashboard/analytics', 'chart', 'Analytics'],
-  ['/dashboard/settings', 'gear', 'Instellingen'],
-]
+import { COMPANY_NAV as NAV } from '@/lib/nav'
 
 interface Props {
   title: string

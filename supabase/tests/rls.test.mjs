@@ -136,6 +136,13 @@ assert.match(next.description, /Figma/)
 assert.equal(cleanRewrite('<b>kort</b>'), null)
 assert.equal(cleanRewrite(42), null)
 
+const { dayLabel, listTime } = await import('../../src/lib/chat.ts')
+const noon = new Date('2026-12-25T12:00:00')
+assert.equal(dayLabel('2026-12-25T01:00:00', noon), 'Vandaag')
+assert.equal(dayLabel('2026-12-24T23:00:00', noon), 'Gisteren')
+assert.equal(dayLabel('2026-12-21T10:00:00', noon), 'maandag')
+assert.match(listTime('2026-12-25T09:05:00', noon), /09:05/)
+
 // An outsider gets nothing
 for (const t of ['matches', 'messages', 'candidates', 'company_members', 'swipes', 'ideal_candidates', 'saved_vacancies', 'match_notes', 'chat_overview'])
   assert.equal((await as(eve, `SELECT * FROM ${t}`)).length, 0, `eve reads ${t}`)
