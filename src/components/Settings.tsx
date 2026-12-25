@@ -322,7 +322,7 @@ function DataPanel({ session }: { session: Session }) {
       </Row>
       {DEMO && (
         <Row title="Demo opnieuw beginnen" hint="Zet de voorbeeldgegevens terug.">
-          <button onClick={() => reset(['fb-demo-v6'], 'Alle wijzigingen in de demo wissen?')} className={QUIET}>Terugzetten</button>
+          <button onClick={() => reset(['fb-demo-v7'], 'Alle wijzigingen in de demo wissen?')} className={QUIET}>Terugzetten</button>
         </Row>
       )}
       <Status text={status} />

@@ -6,7 +6,7 @@ import { stageStamps } from '@/lib/ratios'
 
 type Row = Record<string, any>
 
-const KEY = 'fb-demo-v6'
+const KEY = 'fb-demo-v7'
 const ROLE = 'fb-demo-role'
 const now = () => new Date().toISOString()
 const uid = () => Math.random().toString(36).slice(2)
@@ -25,7 +25,7 @@ function seed(): Record<string, Row[]> {
   const vac = (id: string, company_id: string, title: string, skills: string[], min: number, max: number, location: string, remote_type: string, experience_level: string, age: number, description: string) =>
     ({ id, company_id, title, description, skills, must_have_skills: skills.slice(0, 1), location, remote_type, salary_min: min, salary_max: max, experience_level, contract_type: 'vast', status: 'active', created_at: ago(age),
       hook: CLIPS[id][1], questions: id === 'v12' ? ['Welke lascertificaten heb je?', 'Wanneer kun je starten?'] : id === 'v10' ? ['Welke app heb je zelf gebouwd?'] : [],
-      media: [`/videos/${CLIPS[id][0]}.mp4`, `/photos/p${(Number(id.slice(1)) % 8) + 1}.jpg`] })
+      media: [`/videos/${CLIPS[id][0]}.mp4`] })
   const company = (id: string, name: string, description: string) => ({ id, name, description, website: null, kvk: '12345678', plan: id === 'c1' ? 'groei' : 'start' })
 
   const vacancies = [
