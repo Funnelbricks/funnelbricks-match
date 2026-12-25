@@ -83,7 +83,7 @@ export default function HomePage() {
       </Wave>
 
       <div className="flex justify-center gap-2 text-xs">
-        {[`${data.streak} dagen streak`, `${data.matches.length} matches`, `${data.saved} bewaard`].map(t => (
+        {[`${data.streak} dagen streak`, `${data.matches.length} ${data.matches.length === 1 ? 'match' : 'matches'}`, `${data.saved} bewaard`].map(t => (
           <span key={t} className="bg-white rounded-full px-3 py-1.5">{t}</span>
         ))}
       </div>
