@@ -63,9 +63,11 @@ function Editor({ vacancy, onSave, onDirty }: { vacancy: VacancyRow; onSave: (pa
     if (!form.title.trim()) return setProblem('Vul een functietitel in.')
     if ((min ?? 0) < 0 || (max ?? 0) < 0 || (min && max && min > max)) return setProblem('Het minimumsalaris mag niet hoger zijn dan het maximum.')
     setBusy(true)
-    const ok = await onSave({ ...form, title: form.title.trim(), location: form.location || null, salary_min: min, salary_max: max })
+    const title = form.title.trim()
+    const ok = await onSave({ ...form, title, location: form.location || null, salary_min: min, salary_max: max })
     setBusy(false)
     if (ok) {
+      setForm({ ...form, title })
       setSaved(true)
       onDirty(false)
     }
@@ -161,6 +163,8 @@ function Detail({ data, v, update, saveNote }: { data: CompanyData; v: VacancyRo
   const [dirty, setDirty] = useState(false)
   const [optimize, setOptimize] = useState(false)
   const [openId, setOpenId] = useState('')
+  // Bumped when the optimiser changes the vacancy, so the form reloads; a normal save keeps it mounted
+  const [version, setVersion] = useState(0)
   const applicants = data.applicants.filter(a => a.vacancy.id === v.id)
   const stats = data.stats[v.id] ?? { seen: 0, liked: 0 }
   const r = review(data, v)
@@ -184,7 +188,7 @@ function Detail({ data, v, update, saveNote }: { data: CompanyData; v: VacancyRo
       </header>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start">
-        <Editor key={JSON.stringify(toForm(v))} vacancy={v} onSave={patch => update('vacancies', v.id, patch)} onDirty={setDirty} />
+        <Editor key={version} vacancy={v} onSave={patch => update('vacancies', v.id, patch)} onDirty={setDirty} />
 
         <div className="space-y-4">
           <section className="rounded-[24px] p-5 text-white bg-[linear-gradient(135deg,#ff8b66_0%,#ff5a33_50%,#8d81f3_100%)]">
@@ -241,7 +245,11 @@ function Detail({ data, v, update, saveNote }: { data: CompanyData; v: VacancyRo
         </div>
       </div>
 
-      {optimize && <VacancyOptimizer data={data} vacancies={[v]} onClose={() => setOptimize(false)} onApply={(id, patch) => update('vacancies', id, patch)} />}
+      {optimize && <VacancyOptimizer data={data} vacancies={[v]} onClose={() => setOptimize(false)} onApply={async (id, patch) => {
+        const ok = await update('vacancies', id, patch)
+        setVersion(n => n + 1)
+        return ok
+      }} />}
       {open && <ApplicantSheet key={open.id} applicant={open} onClose={() => setOpenId('')} onStage={s => update('matches', open.id, { status: s })} onNote={n => saveNote(open.id, n)} />}
     </div>
   )
