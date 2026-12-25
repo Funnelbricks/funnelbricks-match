@@ -10,6 +10,7 @@ import Loading from '@/components/Loading'
 import { defaultReplies } from '@/lib/chat'
 import { useCompany, type Company } from '@/lib/company'
 import { CALL_TIMES, PREFS_KEY, type Prefs } from '@/lib/prefs'
+import { PLANS, planFor } from '@/lib/plans'
 import { useSession, type Session } from '@/lib/session'
 import { createClient, DEMO } from '@/lib/supabase/client'
 import { setPrefs, usePrefs } from '@/lib/use-prefs'
@@ -55,7 +56,7 @@ function Status({ text }: { text: string }) {
 }
 
 function CompanyPanel({ company, onSave }: { company: Company; onSave: (patch: Partial<Company>) => Promise<boolean> }) {
-  const [form, setForm] = useState({ name: company.name, website: company.website ?? '', description: company.description ?? '' })
+  const [form, setForm] = useState({ name: company.name, kvk: company.kvk ?? '', website: company.website ?? '', description: company.description ?? '' })
   const [status, setStatus] = useState('')
   const set = (patch: Partial<typeof form>) => {
     setForm({ ...form, ...patch })
@@ -67,9 +68,11 @@ function CompanyPanel({ company, onSave }: { company: Company; onSave: (patch: P
     const name = form.name.trim()
     const website = form.website.trim()
     if (!name) return setStatus('Vul een bedrijfsnaam in.')
+    const kvk = form.kvk.trim()
+    if (kvk && !/^[0-9]{8}$/.test(kvk)) return setStatus('Een KvK-nummer heeft 8 cijfers.')
     // Shown to candidates, so only real web addresses
     if (website && !/^https?:\/\//i.test(website)) return setStatus('De website moet met https:// beginnen.')
-    setStatus((await onSave({ name, website: website || null, description: form.description })) ? 'Opgeslagen ✓' : 'Opslaan is niet gelukt.')
+    setStatus((await onSave({ name, kvk: kvk || null, website: website || null, description: form.description })) ? 'Opgeslagen ✓' : 'Opslaan is niet gelukt.')
   }
 
   return (
@@ -77,6 +80,7 @@ function CompanyPanel({ company, onSave }: { company: Company; onSave: (patch: P
       <Card title="Bedrijfsprofiel" hint="Dit zien kandidaten.">
         <form onSubmit={save} className="space-y-4">
           <label className={LABEL}>Bedrijfsnaam<input required value={form.name} onChange={e => set({ name: e.target.value })} className={FIELD} /></label>
+          <label className={LABEL}>KvK-nummer (nodig om te publiceren)<input value={form.kvk} inputMode="numeric" maxLength={8} onChange={e => set({ kvk: e.target.value })} className={FIELD} /></label>
           <label className={LABEL}>Website<input type="url" value={form.website} onChange={e => set({ website: e.target.value })} placeholder="https://" className={FIELD} /></label>
           <label className={LABEL}>
             Over ons
@@ -103,6 +107,30 @@ function CompanyPanel({ company, onSave }: { company: Company; onSave: (patch: P
   )
 }
 
+function PlanPanel({ company, onSave }: { company: Company; onSave: (patch: Partial<Company>) => Promise<boolean> }) {
+  const current = planFor(company.plan)
+  return (
+    <Card title="Abonnement" hint="Kandidaten zijn altijd gratis. Jullie betalen per maand, naar aantal actieve vacatures.">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {PLANS.map(plan => {
+          const on = plan.id === current.id
+          return (
+            <div key={plan.id} className={`rounded-3xl p-4 ${on ? 'bg-[#16110d] text-white' : 'bg-gray-100'}`}>
+              <p className="text-sm font-medium">{plan.name}</p>
+              <p className="text-3xl font-semibold">€{plan.price}<span className="text-sm font-normal opacity-70"> p/m</span></p>
+              <p className="text-sm opacity-80">{plan.vacancies === Infinity ? 'Onbeperkt vacatures' : `${plan.vacancies} actieve ${plan.vacancies === 1 ? 'vacature' : 'vacatures'}`}</p>
+              <button type="button" disabled={on || !DEMO} onClick={() => onSave({ plan: plan.id })} className={`mt-3 rounded-full px-4 py-2 text-sm font-medium ${on ? 'bg-white/15' : 'bg-white disabled:opacity-60'}`}>
+                {on ? 'Huidig' : DEMO ? 'Kies (demo)' : 'Betalen volgt'}
+              </button>
+            </div>
+          )
+        })}
+      </div>
+      <p className="text-xs text-gray-500">Prijzen excl. btw. Online betalen is nog niet gekoppeld.</p>
+    </Card>
+  )
+}
+
 function AccountPanel({ session }: { session: Session }) {
   const router = useRouter()
   const [email, setEmail] = useState('')
@@ -126,6 +154,19 @@ function AccountPanel({ session }: { session: Session }) {
       setPassword('')
       setAgain('')
     }
+  }
+
+  async function remove() {
+    if (!window.confirm('Je account en alles wat erbij hoort definitief verwijderen? Dit kan niet terug.')) return
+    const supabase = createClient()
+    if (!DEMO) {
+      const { data: files } = await supabase.storage.from('cvs').list(session.userId)
+      if (files?.length) await supabase.storage.from('cvs').remove(files.map(f => `${session.userId}/${f.name}`))
+    }
+    const { error } = await supabase.rpc('delete_my_account')
+    if (error) return setPass(error.message)
+    await supabase.auth.signOut({ scope: 'local' })
+    router.replace('/')
   }
 
   async function logout(scope: 'local' | 'global') {
@@ -156,6 +197,9 @@ function AccountPanel({ session }: { session: Session }) {
         </Row>
         <Row title="Alle apparaten" hint="Handig als je ergens ingelogd bent gebleven.">
           <button onClick={() => logout('global')} className={QUIET}>Overal uitloggen</button>
+        </Row>
+        <Row title="Account verwijderen" hint={DEMO ? 'In de demo wist dit je voorbeeldgegevens.' : 'Profiel, CV, reacties en chats worden gewist.'}>
+          <button onClick={remove} className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white">Verwijderen</button>
         </Row>
       </Card>
     </>
@@ -278,10 +322,11 @@ function DataPanel({ session }: { session: Session }) {
       </Row>
       {DEMO && (
         <Row title="Demo opnieuw beginnen" hint="Zet de voorbeeldgegevens terug.">
-          <button onClick={() => reset(['fb-demo-v5'], 'Alle wijzigingen in de demo wissen?')} className={QUIET}>Terugzetten</button>
+          <button onClick={() => reset(['fb-demo-v6'], 'Alle wijzigingen in de demo wissen?')} className={QUIET}>Terugzetten</button>
         </Row>
       )}
       <Status text={status} />
+      <Link href="/privacy" className="text-sm underline">Hoe we met je gegevens omgaan</Link>
     </Card>
   )
 }
@@ -291,7 +336,7 @@ type Tab = 'company' | 'account' | 'display' | 'chat' | 'workflow' | 'data'
 function Panels({ session, company }: { session: Session; company?: React.ReactNode }) {
   const prefs = usePrefs()
   const tabs: [Tab, IconName, string, string][] = [
-    ...(company ? [['company', 'case', 'Bedrijfsprofiel', 'Naam, website, over ons'] as [Tab, IconName, string, string]] : []),
+    ...(company ? [['company', 'case', 'Bedrijf en abonnement', 'Profiel, KvK, pakket'] as [Tab, IconName, string, string]] : []),
     ['account', 'user', 'Account', 'E-mail, wachtwoord, uitloggen'],
     ['display', 'spark', 'Weergave', 'Thema, tekst, beweging'],
     ['chat', 'chat', 'Chat en gesprekken', 'Antwoorden, beltijden'],
@@ -330,7 +375,7 @@ function CompanySettings({ session }: { session: Session }) {
   const { data, error, update } = useCompany()
   return (
     <DashboardShell title="Instellingen" subtitle="Je bedrijf, account en app" company={data?.company.name} error={error}>
-      {data ? <Panels session={session} company={<CompanyPanel company={data.company} onSave={p => update('companies', data.company.id, p)} />} /> : <p className="text-gray-500">Laden...</p>}
+      {data ? <Panels session={session} company={<><CompanyPanel company={data.company} onSave={p => update('companies', data.company.id, p)} /><PlanPanel company={data.company} onSave={p => update('companies', data.company.id, p)} /></>} /> : <p className="text-gray-500">Laden...</p>}
     </DashboardShell>
   )
 }

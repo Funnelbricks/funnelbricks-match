@@ -42,8 +42,14 @@ async function as(uid, sql, params = []) {
 
 const [co] = await as(boss, `INSERT INTO companies (name, created_by) VALUES ('Acme', $1) RETURNING id`, [boss])
 await as(boss, `INSERT INTO company_members (company_id, user_id, role) VALUES ($1, $2, 'company_admin')`, [co.id, boss])
+await assert.rejects(as(boss, `INSERT INTO vacancies (company_id, title, salary_min) VALUES ($1, 'x', 3000)`, [co.id]), /KvK/)
+await as(boss, `UPDATE companies SET kvk = '12345678' WHERE id = $1`, [co.id])
+await assert.rejects(as(boss, `UPDATE companies SET plan = 'onbeperkt' WHERE id = $1`, [co.id]), /betalen/)
 await as(boss, `UPDATE users SET role = 'company_admin', onboarding_completed = true WHERE id = $1`, [boss])
-const [vac] = await as(boss, `INSERT INTO vacancies (company_id, title, skills, created_by) VALUES ($1, 'Dev', '{React}', $2) RETURNING id`, [co.id, boss])
+const [vac] = await as(boss, `INSERT INTO vacancies (company_id, title, skills, salary_min, created_by) VALUES ($1, 'Dev', '{React}', 3000, $2) RETURNING id`, [co.id, boss])
+await assert.rejects(as(boss, `INSERT INTO vacancies (company_id, title, salary_min) VALUES ($1, 'Twee', 3000)`, [co.id]), /1 actieve/)
+await assert.rejects(as(boss, `INSERT INTO vacancies (company_id, title) VALUES ($1, 'Geen salaris')`, [co.id]), /active_needs_salary|1 actieve/)
+await db.query(`UPDATE companies SET plan = 'groei' WHERE id = $1`, [co.id])
 await as(boss, `INSERT INTO ideal_candidates (company_id, name) VALUES ($1, 'Ideaal')`, [co.id])
 
 const [cand] = await as(anna, `INSERT INTO candidates (user_id, name) VALUES ($1, 'Anna') RETURNING id`, [anna])
@@ -51,9 +57,19 @@ assert.equal((await as(anna, `SELECT * FROM vacancies`)).length, 1)
 assert.equal((await as(boss, `SELECT * FROM candidates`)).length, 0, 'company sees nobody before a match')
 await as(anna, `INSERT INTO swipes (candidate_id, vacancy_id, direction) VALUES ($1, $2, 'right')`, [cand.id, vac.id])
 
-const [match] = await as(anna, `SELECT id FROM matches`)
-assert.ok(match, 'right swipe creates a match')
-assert.equal((await as(boss, `SELECT * FROM candidates`)).length, 1)
+const [match] = await as(anna, `SELECT id, status, respond_by FROM matches`)
+assert.equal(match.status, 'pending', 'interest is not a match yet')
+assert.ok(match.respond_by, 'with a deadline')
+assert.equal((await as(boss, `SELECT * FROM candidates`)).length, 0, 'anonymous until the company says yes')
+assert.equal((await as(boss, `SELECT * FROM pending_applicants()`)).length, 1)
+assert.equal((await as(eve, `SELECT * FROM pending_applicants()`)).length, 0)
+await assert.rejects(as(anna, `INSERT INTO messages (match_id, sender_id, content) VALUES ($1, $2, 'te vroeg')`, [match.id, anna]))
+await assert.rejects(as(boss, `UPDATE matches SET status = 'hired' WHERE id = $1`, [match.id]), /ja of nee/)
+await as(boss, `UPDATE matches SET status = 'matched' WHERE id = $1`, [match.id])
+assert.equal((await as(boss, `SELECT * FROM candidates`)).length, 1, 'name visible after yes')
+assert.equal((await as(boss, `SELECT * FROM pending_applicants()`)).length, 0)
+const [promise] = await as(anna, `SELECT * FROM response_stats()`)
+assert.deepEqual([Number(promise.on_time), Number(promise.total)], [1, 1])
 await as(anna, `INSERT INTO messages (match_id, sender_id, content) VALUES ($1, $2, 'hoi')`, [match.id, anna])
 assert.equal((await as(boss, `SELECT * FROM messages`)).length, 1)
 assert.equal((await as(boss, `SELECT * FROM notifications`)).length, 2)
@@ -72,19 +88,13 @@ await as(anna, `INSERT INTO saved_vacancies (candidate_id, vacancy_id) VALUES ($
 await assert.rejects(as(eve, `INSERT INTO saved_vacancies (candidate_id, vacancy_id) VALUES ($1, $2)`, [cand.id, vac.id]))
 await as(anna, `DELETE FROM swipes`)
 assert.equal((await as(anna, `SELECT * FROM swipes`)).length, 1, 'a right swipe cannot be undone')
-const [other] = await as(boss, `INSERT INTO vacancies (company_id, title) VALUES ($1, 'Ops') RETURNING id`, [co.id])
+const [other] = await as(boss, `INSERT INTO vacancies (company_id, title, salary_min) VALUES ($1, 'Ops', 3000) RETURNING id`, [co.id])
 await as(anna, `INSERT INTO swipes (candidate_id, vacancy_id, direction) VALUES ($1, $2, 'left')`, [cand.id, other.id])
 await as(anna, `DELETE FROM swipes WHERE vacancy_id = $1`, [other.id])
 assert.equal((await as(anna, `SELECT * FROM swipes`)).length, 1, 'a left swipe can be undone')
 
-// Streak
-const { streak } = await import('../../src/lib/streak.ts')
-const day = n => new Date(Date.now() - n * 864e5).toISOString()
-assert.equal(streak([day(0), day(1), day(2), day(4)]), 3)
-assert.equal(streak([day(1)]), 1)
-assert.equal(streak([day(2)]), 0)
-
 // Stage moments + ratios
+const day = n => new Date(Date.now() - n * 864e5).toISOString()
 const stamps = async () => (await as(boss, `SELECT shortlisted_at, interviewed_at, offered_at, hired_at FROM matches`))[0]
 await as(boss, `UPDATE matches SET status = 'offer' WHERE id = $1`, [match.id])
 let t = await stamps()
@@ -157,6 +167,33 @@ assert.match(mediaProblem({ name: 'a.mp4', size: 40 * 1024 * 1024 }), /te groot/
 
 await as(boss, `INSERT INTO storage.objects VALUES ('media', $1)`, [`${co.id}/a.mp4`])
 await assert.rejects(as(eve, `INSERT INTO storage.objects VALUES ('media', $1)`, [`${co.id}/b.mp4`]), 'only members add company media')
+
+const { distanceKm, limits } = await import('../../src/lib/fit.ts')
+assert.ok(distanceKm('Groningen', 'Maastricht') > 250 && distanceKm('Amsterdam', 'Utrecht') < 45)
+assert.equal(distanceKm('Ergens', 'Utrecht'), null)
+const fits = { skills: 1, asksSkills: true, missingMustHave: [], distance: 10, maxTravel: 50, remoteType: 'onsite', remotePreference: 'hybrid', wanted: 3000, offered: 4000 }
+assert.deepEqual(limits(fits), { cap: 100, blockers: [] })
+assert.equal(limits({ ...fits, skills: 0 }).cap, 30, 'no asked skill can never look like a good match')
+assert.equal(limits({ ...fits, distance: 250 }).cap, 45)
+assert.equal(limits({ ...fits, distance: 250, remoteType: 'remote' }).cap, 100)
+assert.equal(limits({ ...fits, wanted: 9000 }).cap, 60)
+
+const { timeLeft, responseLabel } = await import('../../src/lib/deadline.ts')
+const at = Date.parse('2026-12-25T12:00:00Z')
+assert.equal(timeLeft('2026-12-26T12:00:00Z', at), 'nog 24 uur')
+assert.equal(timeLeft('2026-12-25T11:00:00Z', at), 'te laat')
+assert.equal(responseLabel({ on_time: 3, total: 4 }), '75% op tijd beantwoord')
+assert.equal(responseLabel({ on_time: 0, total: 1 }), 'Antwoordt binnen 72 uur')
+
+// Reports, follows and account deletion
+await as(anna, `INSERT INTO reports (vacancy_id, reason) VALUES ($1, 'nepvacature')`, [vac.id])
+assert.equal((await as(boss, `SELECT * FROM reports`)).length, 0)
+await as(anna, `INSERT INTO follows VALUES ($1, $2)`, [cand.id, co.id])
+await as(anna, `SELECT delete_my_account()`)
+assert.equal((await db.query(`SELECT * FROM candidates`)).rows.length, 0)
+assert.equal((await db.query(`SELECT * FROM matches`)).rows.length, 0)
+await as(boss, `SELECT delete_my_account()`)
+assert.equal((await db.query(`SELECT * FROM companies`)).rows.length, 0)
 
 // An outsider gets nothing
 for (const t of ['matches', 'messages', 'candidates', 'company_members', 'swipes', 'ideal_candidates', 'saved_vacancies', 'match_notes', 'chat_overview'])

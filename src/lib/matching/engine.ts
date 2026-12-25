@@ -1,6 +1,7 @@
 // src/lib/matching/engine.ts
 // Complete matching engine met skills inference en ideal candidates
 
+import { distanceKm, limits } from '../fit'
 import { calculateSkillMatch } from './skills-graph'
 import { calculateIdealCandidateScore, IdealCandidate } from './ideal-candidates'
 
@@ -12,6 +13,7 @@ interface Candidate {
   salaryMax?: number
   remotePreference: string
   location?: string
+  maxTravel?: number
   summary?: string
 }
 
@@ -39,6 +41,8 @@ interface MatchResult {
     idealMatch: number
   }
   explanation: string[]
+  blockers: string[]
+  distance: number | null
 }
 
 export function calculateMatch(candidate: Candidate, vacancy: Vacancy): MatchResult {
@@ -101,39 +105,45 @@ export function calculateMatch(candidate: Candidate, vacancy: Vacancy): MatchRes
   }
 
   // Gewogen totaal
-  const weights = {
-    skills: 0.35,
-    experience: 0.15,
-    remote: 0.10,
-    salary: 0.10,
-    ideal: 0.30, // Ideal candidates hebben veel invloed
-  }
-
   // Als geen ideal candidates, herverdeel gewicht
   const hasIdeals = vacancy.idealCandidates && vacancy.idealCandidates.length > 0
-  const idealWeight = hasIdeals ? weights.ideal : 0
-  const skillWeight = hasIdeals ? weights.skills : weights.skills + weights.ideal * 0.5
-  const expWeight = hasIdeals ? weights.experience : weights.experience + weights.ideal * 0.5
+  const distance = distanceKm(candidate.location, vacancy.location)
+  // Closer is better; unknown places stay neutral
+  const travel = vacancy.remoteType === 'remote' ? 1 : distance === null ? 0.6 : Math.max(0, 1 - distance / ((candidate.maxTravel ?? 50) * 2))
 
-  const total = (
-    skillsScore * skillWeight +
-    experienceScore * expWeight +
-    remoteScore * weights.remote +
-    salaryScore * weights.salary +
-    idealScore * idealWeight
-  ) * 100
+  const base =
+    skillsScore * 0.55 +
+    experienceScore * 0.15 +
+    ((remoteScore + travel) / 2) * 0.15 +
+    salaryScore * 0.15
+  const total = (hasIdeals ? base * 0.7 + idealScore * 0.3 : base) * 100
+
+  const { cap, blockers } = limits({
+    skills: skillsScore,
+    asksSkills: vacancy.skills.length > 0,
+    missingMustHave: missingSkills.map(m => m.skill),
+    distance,
+    maxTravel: candidate.maxTravel ?? 50,
+    remoteType: vacancy.remoteType,
+    remotePreference: candidate.remotePreference,
+    wanted: candidate.salaryMin,
+    offered: vacancy.salaryMax,
+  })
+  if (distance !== null && vacancy.remoteType !== 'remote' && distance <= (candidate.maxTravel ?? 50)) explanation.push(`${distance} km reizen, binnen jouw grens`)
 
   return {
-    score: Math.round(total * 10) / 10,
+    score: Math.round(Math.min(total, cap) * 10) / 10,
     breakdown: {
       skills: Math.round(skillsScore * 100),
       skillsDetail: skillsResult.breakdown,
       experience: Math.round(experienceScore * 100),
-      remote: Math.round(remoteScore * 100),
+      remote: Math.round(((remoteScore + travel) / 2) * 100),
       salary: Math.round(salaryScore * 100),
       idealMatch: Math.round(idealScore * 100),
     },
     explanation,
+    blockers,
+    distance,
   }
 }
 

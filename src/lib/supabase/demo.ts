@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Stand-in for Supabase so the hosted app is clickable before a database exists.
 // Covers only the calls this app makes; delete once demo mode is no longer wanted.
+import { planFor } from '@/lib/plans'
 import { stageStamps } from '@/lib/ratios'
 
 type Row = Record<string, any>
 
-const KEY = 'fb-demo-v5'
+const KEY = 'fb-demo-v6'
 const ROLE = 'fb-demo-role'
 const now = () => new Date().toISOString()
 const uid = () => Math.random().toString(36).slice(2)
@@ -13,11 +14,19 @@ const uid = () => Math.random().toString(36).slice(2)
 const ago = (days: number) => new Date(Date.now() - days * 864e5).toISOString()
 
 function seed(): Record<string, Row[]> {
+  // [video, opening line of the video]
+  const CLIPS: Record<string, [string, string]> = {
+    v1: ['code', 'Deze bug fixten we samen om 16:00'], v2: ['kantoor', 'Zo ziet onze dinsdag eruit'], v3: ['overleg', 'Van schets naar live in één week'],
+    v4: ['code', 'Piekverkeer? Kom kijken hoe we dat doen'], v5: ['kantoor', 'Remote, maar nooit alleen'], v6: ['team', 'Dit zijn je nieuwe collega’s'],
+    v7: ['code', '99,99% uptime, en toch op tijd naar huis'], v8: ['overleg', 'Train je eerste model in week één'], v9: ['team', 'Je eerste dashboard, na drie dagen live'],
+    v10: ['kantoor', 'Jouw app op 100.000 telefoons'], v11: ['zorg', 'Tijd voor je cliënt, niet voor papier'], v12: ['staalbouw', 'Bouw mee aan hallen die je van de A58 ziet'],
+    v13: ['beton', 'Van tekening tot gestorte vloer'],
+  }
   const vac = (id: string, company_id: string, title: string, skills: string[], min: number, max: number, location: string, remote_type: string, experience_level: string, age: number, description: string) =>
-    ({ id, company_id, title, description, skills, must_have_skills: skills.slice(0, 1), location, remote_type, salary_min: min, salary_max: max, experience_level, contract_type: 'vast', status: 'active', created_at: ago(age), media: media(Number(id.slice(1))) })
-  // Sample material: odd vacancies open with a video
-  const media = (n: number) => [...(n % 2 ? [`/videos/kantoor${((n >> 1) % 2) + 1}.mp4`] : []), `/photos/p${(n % 8) + 1}.jpg`, `/photos/p${((n + 3) % 8) + 1}.jpg`]
-  const company = (id: string, name: string, description: string) => ({ id, name, description, website: null })
+    ({ id, company_id, title, description, skills, must_have_skills: skills.slice(0, 1), location, remote_type, salary_min: min, salary_max: max, experience_level, contract_type: 'vast', status: 'active', created_at: ago(age),
+      hook: CLIPS[id][1], questions: id === 'v12' ? ['Welke lascertificaten heb je?', 'Wanneer kun je starten?'] : id === 'v10' ? ['Welke app heb je zelf gebouwd?'] : [],
+      media: [`/videos/${CLIPS[id][0]}.mp4`, `/photos/p${(Number(id.slice(1)) % 8) + 1}.jpg`] })
+  const company = (id: string, name: string, description: string) => ({ id, name, description, website: null, kvk: '12345678', plan: id === 'c1' ? 'groei' : 'start' })
 
   const vacancies = [
     vac('v1', 'c1', 'Senior Frontend Developer', ['React', 'TypeScript', 'Next.js'], 4500, 6000, 'Amsterdam', 'hybrid', 'senior', 3, 'Bouw de toekomst van e-commerce. Werken met een team van 8 developers aan een platform met 2M gebruikers.'),
@@ -30,6 +39,9 @@ function seed(): Record<string, Row[]> {
     vac('v8', 'c5', 'ML Engineer', ['Python', 'PyTorch', 'MLOps'], 5000, 7000, 'Amsterdam', 'remote', 'senior', 4, 'Train models die de industrie veranderen. Series A, 20 personen.'),
     vac('v9', 'c2', 'Junior Data Analyst', ['SQL', 'Python'], 2800, 3600, 'Den Haag', 'hybrid', 'junior', 8, 'Maak van ruwe data dashboards waar teams op sturen.'),
     vac('v10', 'c3', 'React Native Developer', ['React', 'TypeScript'], 4000, 5200, 'Eindhoven', 'onsite', 'medior', 9, 'Bouw onze mobiele app voor 100k gebruikers.'),
+    vac('v11', 'c6', 'Wijkverpleegkundige', ['Verpleegkunde', 'BIG-registratie'], 3200, 4300, 'Utrecht', 'onsite', 'medior', 2, 'Zelfstandig in de wijk, met een vast team van zes collega’s en roosters die je zelf maakt.'),
+    vac('v12', 'c7', 'Lasser constructiebouw', ['Lassen', 'MAG-lassen', 'Tekening lezen'], 3000, 4100, 'Goes', 'onsite', 'medior', 1, 'Staalconstructies lassen in onze hal en op de bouw. Opleiding voor extra certificaten betalen wij.'),
+    vac('v13', 'c7', 'Uitvoerder beton en staal', ['Projectleiding', 'VCA-VOL', 'Tekening lezen'], 3900, 5400, 'Breda', 'onsite', 'senior', 6, 'Jij stuurt de ploeg aan van fundering tot dak.'),
   ]
 
   // name, skills, level, city, vacancy, stage, days since match
@@ -48,7 +60,7 @@ function seed(): Record<string, Row[]> {
     ['Mila Vos', ['User Research', 'Figma'], 'senior', 'Amsterdam', 'v3', 'offer', 38],
   ]
   const candidate = (id: string, user_id: string, name: string, skills: string[], experience_level: string, location: string) =>
-    ({ id, user_id, name, skills, experience_level, remote_preference: 'hybrid', salary_min: experience_level === 'junior' ? 3000 : experience_level === 'medior' ? 3900 : 4600, salary_max: experience_level === 'junior' ? 3800 : experience_level === 'medior' ? 5200 : 6200, location, summary: `${name.split(' ')[0]} werkt graag in een klein team en is sterk in ${skills.slice(0, 2).join(' en ')}.`, photo_url: null, linkedin_url: null, cv_url: null })
+    ({ id, user_id, name, skills, experience_level, remote_preference: 'hybrid', salary_min: experience_level === 'junior' ? 3000 : experience_level === 'medior' ? 3900 : 4600, salary_max: experience_level === 'junior' ? 3800 : experience_level === 'medior' ? 5200 : 6200, location, max_travel_km: 60, summary: `${name.split(' ')[0]} werkt graag in een klein team en is sterk in ${skills.slice(0, 2).join(' en ')}.`, photo_url: null, linkedin_url: null, cv_url: null })
 
   const message = (id: string, match_id: string, sender_id: string, content: string, days: number, seen = true) =>
     ({ id, match_id, sender_id, content, read: seen, created_at: ago(days) })
@@ -64,11 +76,16 @@ function seed(): Record<string, Row[]> {
       company('c3', 'DesignLab', 'Productstudio in Rotterdam.'),
       company('c4', 'CloudScale', 'Managed cloud voor bedrijven die niet offline mogen.'),
       company('c5', 'AIStartup', 'Series A, 20 mensen, toegepaste machine learning.'),
+      company('c6', 'ZorgGroep Midden', 'Thuiszorg in de regio Utrecht.'),
+      company('c7', 'Zeeland Staalbouw', 'Familiebedrijf in staal en beton sinds 1987.'),
     ],
     company_members: [{ id: 'm1', company_id: 'c1', user_id: 'demo-company' }],
     candidates: [
       { ...candidate('k0', 'demo-candidate', 'Lisa de Vries', ['React', 'TypeScript', 'Next.js', 'Tailwind CSS'], 'medior', 'Amsterdam'), summary: 'Frontend developer met 4 jaar ervaring. Bouwt graag snelle en gebruiksvriendelijke webapplicaties.' },
       ...people.map(([name, skills, level, city], i) => candidate(`k${i + 1}`, `u${i + 1}`, name, skills, level, city)),
+      candidate('k13', 'u13', 'Yusuf Kaya', ['React', 'TypeScript', 'Next.js'], 'senior', 'Haarlem'),
+      candidate('k14', 'u14', 'Eva Mulder', ['React', 'TypeScript'], 'medior', 'Amstelveen'),
+      candidate('k15', 'u15', 'Stijn Jacobs', ['Node.js', 'PostgreSQL'], 'medior', 'Groningen'),
     ],
     vacancies,
     swipes: [
@@ -79,9 +96,13 @@ function seed(): Record<string, Row[]> {
       { id: 'me2', candidate_id: 'k0', vacancy_id: 'v3', direction: 'left', created_at: ago(2) },
     ],
     matches: [
-      { id: 'x0', candidate_id: 'k0', vacancy_id: 'v10', status: 'matched', matched_at: ago(1) },
+      { id: 'x0', candidate_id: 'k0', vacancy_id: 'v10', status: 'matched', matched_at: ago(1), accepted_at: ago(1), responded_at: ago(1), respond_by: ago(-2), answers: [] },
+      // Interest still waiting for an answer
+      ...[['k13', 'v1', 0.2], ['k14', 'v2', 1.5], ['k15', 'v4', 2.6]].map(([candidate_id, vacancy_id, days], i) =>
+        ({ id: `w${i}`, candidate_id, vacancy_id, status: 'pending', matched_at: ago(Number(days)), respond_by: ago(Number(days) - 3), answers: [] })),
       ...people.map((p, i) => ({
         id: `x${i + 1}`, candidate_id: `k${i + 1}`, vacancy_id: p[4], status: p[5], matched_at: ago(p[6]),
+        accepted_at: ago(p[6]), responded_at: ago(p[6]), respond_by: ago(p[6] - 3), answers: [] as string[],
         ...stageStamps({}, p[5], ago(p[6] / 2)),
         // Lucas was declined after being shortlisted
         ...(p[5] === 'rejected' ? { shortlisted_at: ago(p[6] / 2) } : {}),
@@ -96,6 +117,8 @@ function seed(): Record<string, Row[]> {
       message('b5', 'x9', 'u9', 'Super, ik kijk uit naar de start!', 20),
     ],
     ideal_candidates: [],
+    follows: [],
+    reports: [],
     saved_vacancies: [{ id: 'f1', candidate_id: 'k0', vacancy_id: 'v8', created_at: ago(1) }],
     match_notes: [{ match_id: 'x5', note: 'Sterk op architectuur. Salaris bespreken.' }],
   }
@@ -116,11 +139,22 @@ function embed(db: Record<string, Row[]>, table: string, r: Row): Row {
   if (table === 'matches')
     return {
       ...r,
-      candidates: one('candidates', r.candidate_id),
+      // Like the database: a company sees nobody before it said yes
+      candidates: !r.accepted_at && me()?.id === 'demo-company' ? null : one('candidates', r.candidate_id),
       vacancies: embed(db, 'vacancies', one('vacancies', r.vacancy_id)!),
       messages: db.messages.filter(m => m.match_id === r.id),
     }
   return r
+}
+
+// Same rules as the database triggers
+function publishProblem(db: Record<string, Row[]>, row: Row) {
+  if (row.status !== 'active') return ''
+  const company = db.companies.find(c => c.id === row.company_id)
+  if (!company?.kvk) return 'Vul eerst je KvK-nummer in bij Instellingen'
+  const allowed = planFor(company.plan).vacancies
+  const active = db.vacancies.filter(v => v.company_id === row.company_id && v.status === 'active' && v.id !== row.id).length
+  return active >= allowed ? `Je abonnement staat ${allowed} actieve vacature(s) toe` : ''
 }
 
 function query(table: string) {
@@ -136,11 +170,16 @@ function query(table: string) {
     const hit = (r: Row) => filters.every(([k, v]) => r[k] === v)
     let rows: Row[]
     const existing = op === 'upsert' ? db[table].find(r => r[conflict] === payload[conflict]) : undefined
+    if (table === 'vacancies' && (op === 'insert' || (op === 'update' && payload.status === 'active'))) {
+      const target = op === 'insert' ? { status: 'active', ...payload } : db.vacancies.filter(hit).find(v => v.status !== 'active')
+      const problem = target ? publishProblem(db, { ...target, ...payload }) : ''
+      if (problem) return { data: null, count: 0, error: { message: problem } }
+    }
     if (existing) {
       rows = [Object.assign(existing, payload)]
     } else if (op === 'insert' || op === 'upsert') {
       const defaults: Row =
-        table === 'vacancies' ? { status: 'active', media: [] }
+        table === 'vacancies' ? { status: 'active', media: [], questions: [] }
         : table === 'candidates' ? { experience_level: 'medior', remote_preference: 'hybrid', skills: [] }
         : table === 'messages' ? { read: false }
         : {}
@@ -148,11 +187,16 @@ function query(table: string) {
       db[table].push(row)
       // Same as the database trigger: a right swipe creates the match
       if (table === 'swipes' && row.direction === 'right')
-        db.matches.push({ id: uid(), candidate_id: row.candidate_id, vacancy_id: row.vacancy_id, status: 'matched', matched_at: now() })
+        db.matches.push({ id: uid(), candidate_id: row.candidate_id, vacancy_id: row.vacancy_id, status: 'pending', matched_at: now(), respond_by: ago(-3), answers: row.answers ?? [] })
       rows = [row]
     } else {
       rows = db[table].filter(hit)
-      if (op === 'update') rows.forEach(r => Object.assign(r, payload, table === 'matches' && payload.status ? stageStamps(r, payload.status) : {}))
+      if (op === 'update')
+        rows.forEach(r => {
+          // Answering interest, like the database trigger
+          const answer = table === 'matches' && r.status === 'pending' && payload.status ? { responded_at: now(), ...(payload.status === 'matched' ? { accepted_at: now(), matched_at: now() } : {}) } : {}
+          Object.assign(r, payload, table === 'matches' && payload.status ? stageStamps(r, payload.status) : {}, answer)
+        })
       if (op === 'delete') db[table] = db[table].filter(r => !hit(r))
     }
     if (op !== 'select') write(db)
@@ -204,6 +248,24 @@ export const demoClient = {
           }),
           error: null,
         }
+      if (name === 'pending_applicants')
+        return {
+          data: db.matches.filter(m => !m.accepted_at).map(m => ({ match_id: m.id, ...db.candidates.find(c => c.id === m.candidate_id), id: undefined })),
+          error: null,
+        }
+      if (name === 'response_stats')
+        return {
+          data: db.companies.map(c => {
+            const own = db.matches.filter(m => m.respond_by && db.vacancies.find(v => v.id === m.vacancy_id)?.company_id === c.id)
+            const due = own.filter(m => m.responded_at || m.respond_by < now())
+            return { company_id: c.id, on_time: due.filter(m => m.responded_at && m.responded_at <= m.respond_by).length, total: due.length }
+          }),
+          error: null,
+        }
+      if (name === 'delete_my_account') {
+        localStorage.removeItem(KEY)
+        return { data: null, error: null }
+      }
       db.messages.filter(m => m.match_id === args?.p_match_id && m.sender_id !== me()?.id).forEach(m => (m.read = true))
       write(db)
       return { data: null, error: null }

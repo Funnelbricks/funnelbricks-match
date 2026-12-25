@@ -11,6 +11,7 @@ import ScoreBreakdown from '@/components/ScoreBreakdown'
 import Sheet from '@/components/Sheet'
 import { WavePanel } from '@/components/Wave'
 import CountUp from '@/components/CountUp'
+import { timeLeft } from '@/lib/deadline'
 import { slots } from '@/lib/followup'
 import { cover } from '@/lib/photo'
 import { matchDetail } from '@/lib/score'
@@ -21,6 +22,8 @@ import { usePrefs } from '@/lib/use-prefs'
 
 interface Match {
   id: string
+  accepted_at: string | null
+  respond_by: string
   status: string
   matched_at: string
   messages: { created_at: string; content: string }[]
@@ -35,7 +38,8 @@ function Job() {
   const id = useSearchParams().get('id') ?? ''
   const session = useSession('candidate')
   const [data, setData] = useState<{ job: VacancyRow; me: CandidateRow; match: Match | null; saved: boolean; swiped: boolean } | null>(null)
-  const [sheet, setSheet] = useState<'' | 'more' | 'meet'>('')
+  const [sheet, setSheet] = useState<'' | 'more' | 'meet' | 'apply'>('')
+  const [answers, setAnswers] = useState<string[]>([])
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
@@ -44,7 +48,7 @@ function Job() {
     const [job, me, match, saved, swipe] = await Promise.all([
       supabase.from('vacancies').select('*, companies(name, description, website)').eq('id', id).single(),
       supabase.from('candidates').select('*').eq('id', session.candidateId).single(),
-      supabase.from('matches').select('id, status, matched_at, messages(created_at, content)').eq('candidate_id', session.candidateId).eq('vacancy_id', id).maybeSingle(),
+      supabase.from('matches').select('id, status, matched_at, accepted_at, respond_by, messages(created_at, content)').eq('candidate_id', session.candidateId).eq('vacancy_id', id).maybeSingle(),
       supabase.from('saved_vacancies').select('vacancy_id').eq('candidate_id', session.candidateId).eq('vacancy_id', id).maybeSingle(),
       supabase.from('swipes').select('vacancy_id').eq('candidate_id', session.candidateId).eq('vacancy_id', id).maybeSingle(),
     ])
@@ -59,7 +63,10 @@ function Job() {
 
   if (!data || !session) return <Loading error={error} />
 
-  const { job, match, saved } = data
+  const { job, saved } = data
+  // Interest only becomes a match once the company says yes
+  const match = data.match?.accepted_at ? data.match : null
+  const waiting = data.match?.status === 'pending' ? data.match : null
   const company = job.companies?.name ?? 'Onbekend'
   const detail = matchDetail(data.me, job)
 
@@ -70,7 +77,8 @@ function Job() {
     await load()
     return !error
   }
-  const apply = () => run(createClient().from('swipes').insert({ candidate_id: session.candidateId, vacancy_id: id, direction: 'right' }))
+  const send = (given: string[]) => run(createClient().from('swipes').insert({ candidate_id: session.candidateId, vacancy_id: id, direction: 'right', answers: given }))
+  const apply = () => (job.questions?.length ? setSheet('apply') : send([]))
   const toggleSave = () => {
     const table = createClient().from('saved_vacancies')
     return run(saved ? table.delete().eq('candidate_id', session.candidateId).eq('vacancy_id', id) : table.insert({ candidate_id: session.candidateId, vacancy_id: id }))
@@ -93,6 +101,9 @@ function Job() {
           { at: match.matched_at, title: `Match met ${company}`, text: STAGES.find(s => s[0] === match.status)?.[1] ?? '' },
           ...match.messages.slice(-2).map(m => ({ at: m.created_at, title: 'Bericht', text: m.content })),
         ]
+      : []),
+    ...(data.match && !match
+      ? [{ at: data.match.matched_at, title: waiting ? 'Interesse verstuurd' : 'Geen match', text: waiting ? `${company} antwoordt: ${timeLeft(waiting.respond_by)}` : `${company} gaat niet verder` }]
       : []),
     { at: job.created_at, title: 'Vacature geplaatst', text: `${job.location} · ${CONTRACT_LABEL[job.contract_type ?? 'vast']}` },
   ].sort((a, b) => b.at.localeCompare(a.at))
@@ -130,7 +141,7 @@ function Job() {
               <Link href={`/followup?id=${match.id}`} className={`${GLASS} !bg-white text-[#16110d]`}><Icon name="send" fill className="w-5 h-5 text-green-500" /> Opvolgen</Link>
             ) : (
               <button onClick={apply} disabled={data.swiped} className={`${GLASS} !bg-white text-[#16110d] disabled:opacity-60`}>
-                <Icon name="heart" fill className="w-5 h-5 text-green-500" /> {data.swiped ? 'Gereageerd' : 'Interesse'}
+                <Icon name="heart" fill className="w-5 h-5 text-green-500" /> {waiting ? 'Wacht op antwoord' : data.swiped ? 'Gereageerd' : 'Interesse'}
               </button>
             )}
           </div>
@@ -138,6 +149,7 @@ function Job() {
       </div>
 
       {error && <p className="mt-3 text-sm text-red-700" role="alert">{error}</p>}
+      {waiting && <p className="mt-3 rounded-3xl bg-purple-50 px-4 py-3 text-sm">⏱ {company} heeft {timeLeft(waiting.respond_by)} om te antwoorden. Je naam en CV zien ze pas na een ja.</p>}
 
       <section className="rise card mt-4 p-4 flex items-end justify-between gap-3" style={{ '--step': 2 } as React.CSSProperties}>
         <div>
@@ -180,6 +192,19 @@ function Job() {
           <ScoreBreakdown detail={detail} />
           {job.companies?.description && <p className="text-gray-600"><b>{company}.</b> {job.companies.description}</p>}
           <button onClick={toggleSave} className="w-full rounded-full bg-gray-100 py-3 font-medium">{saved ? '★ Bewaard' : '☆ Bewaar vacature'}</button>
+        </Sheet>
+      )}
+      {sheet === 'apply' && (
+        <Sheet title="Nog even dit" onClose={() => setSheet('')}>
+          <form onSubmit={e => { e.preventDefault(); if (answers.filter(a => a.trim()).length === job.questions!.length) send(answers.map(a => a.trim())) }} className="space-y-4">
+            {job.questions!.map((q, i) => (
+              <label key={q} className="block text-sm font-medium">
+                {q}
+                <textarea required maxLength={300} value={answers[i] ?? ''} onChange={e => setAnswers(job.questions!.map((_, n) => (n === i ? e.target.value : (answers[n] ?? ''))))} className="mt-1.5 h-20 w-full rounded-3xl border p-4 font-normal" />
+              </label>
+            ))}
+            <button className="w-full rounded-full bg-black py-3.5 font-medium text-white">Verstuur interesse</button>
+          </form>
         </Sheet>
       )}
       {sheet === 'meet' && (

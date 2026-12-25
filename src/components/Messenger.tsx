@@ -59,12 +59,12 @@ export default function Messenger() {
   const load = useCallback(async (s: Session) => {
     const { data, error } = await createClient()
       .from('matches')
-      .select('id, matched_at, candidate_id, vacancy_id, candidates(*), vacancies(*, companies(name)), messages(*)')
+      .select('id, matched_at, accepted_at, candidate_id, vacancy_id, candidates(*), vacancies(*, companies(name)), messages(*)')
     if (error) return setError(error.message)
-    type Row = { id: string; matched_at: string; candidate_id: string; vacancy_id: string; candidates: CandidateRow; vacancies: VacancyRow; messages: Message[] }
+    type Row = { accepted_at: string | null; id: string; matched_at: string; candidate_id: string; vacancy_id: string; candidates: CandidateRow; vacancies: VacancyRow; messages: Message[] }
     setChats(
       (data as unknown as Row[])
-        .filter(m => (s.isCompany ? m.vacancies.company_id === s.companyId : m.candidate_id === s.candidateId))
+        .filter(m => m.accepted_at && (s.isCompany ? m.vacancies.company_id === s.companyId : m.candidate_id === s.candidateId))
         .map(m => ({
           id: m.id,
           name: s.isCompany ? m.candidates.name : (m.vacancies.companies?.name ?? 'Onbekend'),

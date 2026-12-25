@@ -11,7 +11,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 
 export const metadata: Metadata = {
   title: "Workstr",
-  description: "Swipe. Match. Word aangenomen.",
+  description: "Scroll. Zie de werkvloer. Word aangenomen.",
   manifest: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/manifest.json`,
 };
 

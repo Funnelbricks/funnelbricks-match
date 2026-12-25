@@ -33,6 +33,8 @@ const toForm = (v: VacancyRow) => ({
   salary_max: String(v.salary_max ?? ''),
   skills: v.skills ?? [],
   must_have_skills: v.must_have_skills ?? [],
+  hook: v.hook ?? '',
+  questions: [0, 1, 2].map(i => v.questions?.[i] ?? ''),
 })
 type Form = ReturnType<typeof toForm>
 
@@ -64,9 +66,10 @@ function Editor({ vacancy, onSave, onDirty }: { vacancy: VacancyRow; onSave: (pa
     const max = form.salary_max ? Number(form.salary_max) : null
     if (!form.title.trim()) return setProblem('Vul een functietitel in.')
     if ((min ?? 0) < 0 || (max ?? 0) < 0 || (min && max && min > max)) return setProblem('Het minimumsalaris mag niet hoger zijn dan het maximum.')
+    if (vacancy.status === 'active' && !min) return setProblem('Een actieve vacature heeft een salaris nodig.')
     setBusy(true)
     const title = form.title.trim()
-    const ok = await onSave({ ...form, title, location: form.location || null, salary_min: min, salary_max: max })
+    const ok = await onSave({ ...form, hook: form.hook.trim() || null, questions: form.questions.map(q => q.trim()).filter(Boolean), title, location: form.location || null, salary_min: min, salary_max: max })
     setBusy(false)
     if (ok) {
       setForm({ ...form, title })
@@ -144,6 +147,21 @@ function Editor({ vacancy, onSave, onDirty }: { vacancy: VacancyRow; onSave: (pa
         {choice('Werkwijze', 'remote_type', REMOTE_LABEL)}
         {choice('Ervaring', 'experience_level', LEVEL_LABEL)}
         {choice('Contract', 'contract_type', CONTRACT_LABEL)}
+      </section>
+
+      <section className="card p-6 space-y-4">
+        <div>
+          <h2 className="text-lg font-semibold">Pak ze in 2 seconden</h2>
+          <p className="text-sm text-gray-500">Deze zin staat groot over je video. Concreet werkt: “Zo ziet onze dinsdag eruit”.</p>
+        </div>
+        <input value={form.hook} maxLength={90} onChange={e => set({ hook: e.target.value })} aria-label="Openingszin van je video" placeholder="Wat moet iemand meteen lezen?" className={`${FIELD} !mt-0`} />
+        <div>
+          <h3 className="font-semibold">Vragen aan kandidaten</h3>
+          <p className="text-sm text-gray-500">Maximaal 3. Zo krijg je alleen serieuze, passende reacties.</p>
+        </div>
+        {form.questions.map((q, i) => (
+          <input key={i} value={q} maxLength={120} onChange={e => set({ questions: form.questions.map((x, n) => (n === i ? e.target.value : x)) })} aria-label={`Vraag ${i + 1}`} placeholder={['Welke certificaten heb je?', 'Wanneer kun je starten?', 'Waarom deze functie?'][i]} className={`${FIELD} !mt-0`} />
+        ))}
       </section>
 
       {(dirty || saved || problem) && (
@@ -230,7 +248,7 @@ function Detail({ data, v, update, saveNote }: { data: CompanyData; v: VacancyRo
 
           <section className="card p-5">
             <h2 className="font-semibold mb-2">Kandidaten ({applicants.length})</h2>
-            {applicants.length === 0 && <p className="text-sm text-gray-500">Nog niemand. Zodra een kandidaat naar rechts swipet zie je die hier.</p>}
+            {applicants.length === 0 && <p className="text-sm text-gray-500">Nog niemand. Zeg ja op interesse en de kandidaat staat hier.</p>}
             <ul className="space-y-2">
               {applicants.map(a => (
                 <li key={a.id} className="flex items-center gap-2">

@@ -35,7 +35,12 @@ export default function MediaManager({ companyId, media, onSave }: Props) {
   return (
     <section className="card p-6">
       <h2 className="text-lg font-semibold">Foto’s en video’s</h2>
-      <p className="text-sm text-gray-500">Dit zien kandidaten schermvullend tijdens het swipen. Staand (9:16) werkt het mooist. Maximaal {MAX_MEDIA}.</p>
+      <p className="text-sm text-gray-500">Dit zien kandidaten schermvullend in hun feed. Maximaal {MAX_MEDIA}.</p>
+      <ul className="mt-2 rounded-3xl bg-purple-50 px-4 py-3 text-sm space-y-0.5">
+        <li>• Begin met een mens in beeld, niet met een logo</li>
+        <li>• Film staand, 15 tot 30 seconden</li>
+        <li>• Laat een collega zelf vertellen of gewoon aan het werk zien</li>
+      </ul>
       <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 gap-3">
         {media.map((src, i) => (
           <div key={src} className="burst relative aspect-[9/16] overflow-hidden rounded-2xl bg-gray-100">

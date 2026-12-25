@@ -12,6 +12,8 @@ export interface Company {
   name: string
   description: string | null
   website: string | null
+  kvk: string | null
+  plan: string
 }
 
 export interface Applicant {
@@ -26,7 +28,18 @@ export interface Applicant {
   note: string
 }
 
+/** Someone showed interest; who they are stays hidden until the company says yes. */
+export interface Interest {
+  id: string
+  vacancy: VacancyRow
+  candidate: CandidateRow
+  respondBy: string
+  answers: string[]
+  detail: ReturnType<typeof matchDetail>
+}
+
 export interface CompanyData {
+  pending: Interest[]
   company: Company
   vacancies: VacancyRow[]
   applicants: Applicant[]
@@ -42,25 +55,35 @@ export function useCompany() {
   const reload = useCallback(async () => {
     if (!session?.companyId) return
     const supabase = createClient()
-    const [company, vacancies, matches, ideals, notes, stats] = await Promise.all([
+    const [company, vacancies, matches, ideals, notes, stats, anonymous] = await Promise.all([
       supabase.from('companies').select('*').eq('id', session.companyId).single(),
       supabase.from('vacancies').select('*').eq('company_id', session.companyId).order('created_at', { ascending: false }),
-      supabase.from('matches').select('id, status, matched_at, vacancy_id, shortlisted_at, interviewed_at, offered_at, hired_at, candidates(*), messages(*)'),
+      supabase.from('matches').select('id, status, matched_at, vacancy_id, respond_by, accepted_at, answers, shortlisted_at, interviewed_at, offered_at, hired_at, candidates(*), messages(*)'),
       supabase.from('ideal_candidates').select('*').eq('company_id', session.companyId),
       supabase.from('match_notes').select('*'),
       supabase.rpc('vacancy_stats'),
+      supabase.rpc('pending_applicants'),
     ])
-    const failed = company.error || vacancies.error || matches.error || ideals.error || notes.error || stats.error
+    const failed = company.error || vacancies.error || matches.error || ideals.error || notes.error || stats.error || anonymous.error
     if (failed) return setError(failed.message)
 
     const byId = new Map((vacancies.data as VacancyRow[]).map(v => [v.id, v]))
-    type M = Pick<Applicant, 'id' | 'status' | 'matched_at' | 'messages'> & Stamps & { vacancy_id: string; candidates: Applicant['candidate'] }
+    type M = Pick<Applicant, 'id' | 'status' | 'matched_at' | 'messages'> & Stamps & { vacancy_id: string; candidates: Applicant['candidate']; accepted_at: string | null; respond_by: string; answers: string[] | null }
+    const hidden = new Map((anonymous.data as (CandidateRow & { match_id: string })[]).map(c => [c.match_id, c]))
+    const own = (matches.data as unknown as M[]).filter(m => byId.has(m.vacancy_id))
     setData({
+      pending: own
+        .filter(m => m.status === 'pending' && hidden.has(m.id))
+        .map(m => {
+          const candidate = { ...hidden.get(m.id)!, id: m.id, name: `Kandidaat ${m.id.slice(-4).toUpperCase()}`, summary: null, cv_url: null, linkedin_url: null, photo_url: null }
+          return { id: m.id, vacancy: byId.get(m.vacancy_id)!, candidate, respondBy: m.respond_by, answers: m.answers ?? [], detail: matchDetail(candidate, byId.get(m.vacancy_id)!, ideals.data as IdealRow[]) }
+        })
+        .sort((a, b) => a.respondBy.localeCompare(b.respondBy)),
       company: company.data as Company,
       vacancies: vacancies.data as VacancyRow[],
       // Only own vacancies: a recruiter can also be a candidate elsewhere
-      applicants: (matches.data as unknown as M[])
-        .filter(m => byId.has(m.vacancy_id))
+      applicants: own
+        .filter(m => m.accepted_at && m.candidates)
         .map(m => ({
           id: m.id,
           status: m.status,

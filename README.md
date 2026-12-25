@@ -1,6 +1,6 @@
 # Funnelbricks Match
 
-Swipe-based job matching (Next.js + Supabase).
+Workstr, a Funnelbricks product: a video feed for jobs (Next.js + Supabase). Companies pay by number of active vacancies; candidates are free.
 
 Live: https://funnelbricks.github.io/funnelbricks-match/ (demo mode until the repository variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are set). Every push to `main` deploys.
 
@@ -23,6 +23,6 @@ npx supabase db push
 
 1. Register account A, choose "Een bedrijf", post a vacancy.
 2. In a private window register account B, choose "Op zoek naar werk", fill in skills.
-3. B swipes right: match, then chat between A and B.
+3. B taps Interesse on A's video; A accepts within 72 hours; then the chat opens.
 
 For quick testing turn off "Confirm email" (Supabase > Authentication > Sign In / Providers > Email).

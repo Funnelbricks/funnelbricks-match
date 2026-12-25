@@ -5,6 +5,7 @@ import { useState } from 'react'
 import ApplicantSheet from '@/components/ApplicantSheet'
 import { Segmented } from '@/components/Filters'
 import DashboardShell from '@/components/DashboardShell'
+import Inbox from '@/components/Inbox'
 import Ratios, { DropOff } from '@/components/Ratios'
 import Wave, { Dial } from '@/components/Wave'
 import { useCompany, type Applicant } from '@/lib/company'
@@ -53,7 +54,7 @@ export default function DashboardPage() {
   return (
     <DashboardShell
       title="Recruitment Overzicht"
-      subtitle="AI-powered matching voor slimmere beslissingen"
+      subtitle="Wie wacht op jou, en hoe loopt je werving"
       company={data?.company.name}
       error={error}
       actions={
@@ -67,6 +68,7 @@ export default function DashboardPage() {
         <p className="text-gray-500">Laden...</p>
       ) : (
         <>
+          <Inbox pending={data.pending} onAnswer={(id, status) => update('matches', id, { status })} />
           <Wave
             className="mb-4"
             top={<div className="pt-6"><Dial value={stats[0].value} label={`kandidaten in ${days} dagen`} size="w-36 h-36" /></div>}
@@ -109,7 +111,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="divide-y">
-                {shown.length === 0 && <p className="p-4 text-sm text-gray-500">Nog geen kandidaten. Zodra iemand naar rechts swipet zie je die hier.</p>}
+                {shown.length === 0 && <p className="p-4 text-sm text-gray-500">Nog geen kandidaten. Zodra je ja zegt op interesse zie je die hier.</p>}
                 {shown.slice(0, 6).map(a => (
                   <button key={a.id} onClick={() => setOpenId(a.id)} className="w-full text-left p-4 flex items-center gap-3 hover:bg-gray-50">
                     <span className={`w-3 h-3 shrink-0 rounded-full ${color(a.detail.score)[0]}`} />
@@ -129,7 +131,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="card p-4 space-y-3 self-start">
-              <h3 className="font-semibold"><span className="text-purple-600">✨</span> AI Inzichten</h3>
+              <h3 className="font-semibold"><span className="text-purple-600">✨</span> Inzichten</h3>
               <div className="bg-purple-50 rounded-lg p-4">
                 <p className="font-medium text-purple-900">{strong.length} {strong.length === 1 ? 'kandidaat matcht' : 'kandidaten matchen'} 90%+</p>
                 <p className="text-sm text-purple-700 mt-1">{strong[0] ? `Begin met ${strong[0].candidate.name} voor ${strong[0].vacancy.title}` : 'Voeg ideale kandidaten toe voor scherpere scores'}</p>

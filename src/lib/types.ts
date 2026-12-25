@@ -1,4 +1,5 @@
 export interface CandidateRow {
+  max_travel_km?: number
   id: string
   name: string
   photo_url: string | null
@@ -14,6 +15,8 @@ export interface CandidateRow {
 }
 
 export interface VacancyRow {
+  hook?: string | null
+  questions?: string[]
   media?: string[]
   id: string
   company_id: string

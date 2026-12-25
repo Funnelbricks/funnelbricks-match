@@ -10,9 +10,9 @@ import { DEMO } from "@/lib/supabase/client";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const delay = (step: number) => ({ "--step": step }) as React.CSSProperties;
 const POINTS = [
-  ["spark", "Matchscore met uitleg", "Je ziet waarom iets past"],
-  ["heart", "Swipen in plaats van brieven", "Reageren kost een paar seconden"],
-  ["chat", "Direct in gesprek", "Na een match chat je meteen"],
+  ["spark", "Eerlijke matchscore", "Je ziet ook waarom iets niet past"],
+  ["heart", "Altijd antwoord", "Bedrijven reageren binnen 72 uur"],
+  ["chat", "Anoniem tot het klikt", "Je naam pas na een wederzijdse ja"],
 ] as const;
 
 export default function Home() {
@@ -32,7 +32,7 @@ export default function Home() {
         </div>
         <WavePanel className="relative">
           <h1 className="text-center text-[26px] leading-tight">Werk dat echt<br />bij je past.</h1>
-          <p className="text-center text-xs text-white/85 mt-2">Workstr matcht werkzoekers en bedrijven op skills, niet op brieven.</p>
+          <p className="text-center text-xs text-white/85 mt-2">Scroll door echte werkvloeren en reageer met één tik.</p>
         </WavePanel>
       </div>
 
@@ -53,6 +53,7 @@ export default function Home() {
           Aan de slag <Icon name="arrow" />
         </Link>
         {DEMO && <DemoEntry />}
+        <p className="text-xs text-gray-400">Een Funnelbricks product · <Link href="/privacy" className="underline">Privacy</Link></p>
       </div>
     </main>
   );

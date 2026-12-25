@@ -3,7 +3,7 @@
 import { useId } from 'react'
 import CountUp from '@/components/CountUp'
 
-const tier = (score: number) => (score >= 95 ? 'Perfecte match' : score >= 85 ? 'Topmatch' : score >= 70 ? 'Sterke match' : score >= 50 ? 'Goede match' : 'Mogelijke match')
+const tier = (score: number) => (score >= 95 ? 'Perfecte match' : score >= 85 ? 'Topmatch' : score >= 70 ? 'Sterke match' : score >= 50 ? 'Redelijke match' : 'Past minder')
 
 /** The match score as the showpiece: glowing gradient ring on black, counting up. `size` in px. */
 export default function MatchScore({ score, size = 160, className = '' }: { score: number; size?: number; className?: string }) {

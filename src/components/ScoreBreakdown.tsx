@@ -4,12 +4,18 @@ export default function ScoreBreakdown({ detail, accent = 'bg-green-500' }: { de
   const bars = [
     ['Skills', detail.breakdown.skills],
     ['Ervaring', detail.breakdown.experience],
-    ['Werkwijze', detail.breakdown.remote],
+    ['Plek', detail.breakdown.remote],
     ['Salaris', detail.breakdown.salary],
   ] as const
 
   return (
     <div className="space-y-4">
+      {detail.blockers.length > 0 && (
+        <div className="rounded-3xl bg-orange-50 px-4 py-3 text-sm text-orange-900">
+          <p className="font-semibold">Waarom dit niet helemaal past</p>
+          <ul className="mt-1 space-y-0.5">{detail.blockers.map(b => <li key={b}>• {b}</li>)}</ul>
+        </div>
+      )}
       <div className="space-y-2">
         {bars.map(([label, value]) => (
           <div key={label} className="flex items-center gap-3 text-sm">

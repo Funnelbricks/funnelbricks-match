@@ -114,8 +114,8 @@ export default function ProfilePage() {
           <form
             onSubmit={async e => {
               e.preventDefault()
-              const { name, summary, location, experience_level, remote_preference, salary_min, salary_max, linkedin_url } = draft
-              if (await save({ name, summary, location, experience_level, remote_preference, salary_min, salary_max, linkedin_url })) setDraft(null)
+              const { name, summary, location, max_travel_km, experience_level, remote_preference, salary_min, salary_max, linkedin_url } = draft
+              if (await save({ name, summary, location, max_travel_km, experience_level, remote_preference, salary_min, salary_max, linkedin_url })) setDraft(null)
             }}
             className={`${CARD} space-y-4`}
           >
@@ -124,7 +124,11 @@ export default function ProfilePage() {
               Over mij
               <textarea value={draft.summary ?? ''} onChange={e => set({ summary: e.target.value })} className={`${FIELD} !rounded-3xl h-28`} />
             </label>
-            {text('Locatie', 'location')}
+            {text('Woonplaats', 'location')}
+            <label className="block text-sm text-gray-500">
+              Maximale reisafstand: <b className="text-gray-900">{draft.max_travel_km ?? 50} km</b>
+              <input type="range" min="5" max="150" step="5" value={draft.max_travel_km ?? 50} onChange={e => set({ max_travel_km: Number(e.target.value) })} className="mt-2 w-full accent-black" />
+            </label>
             <div className="grid grid-cols-2 gap-4">
               {([['experience_level', 'Ervaring', LEVEL_LABEL], ['remote_preference', 'Werkwijze', REMOTE_LABEL]] as const).map(([key, label, options]) => (
                 <label key={key} className="block text-sm text-gray-500">
@@ -157,7 +161,8 @@ export default function ProfilePage() {
               <h3 className="font-semibold mb-3">Details</h3>
               <div className="space-y-3">
                 {[
-                  ['Locatie', profile.location || '-'],
+                  ['Woonplaats', profile.location || '-'],
+                  ['Reisafstand', `maximaal ${profile.max_travel_km ?? 50} km`],
                   ['Ervaring', LEVEL_LABEL[profile.experience_level]],
                   ['Werkwijze', REMOTE_LABEL[profile.remote_preference]],
                   ['Salaris', salaryText(profile.salary_min, profile.salary_max)],
@@ -208,7 +213,7 @@ export default function ProfilePage() {
         <div className={CARD}>
           <h3 className="font-semibold mb-3">Statistieken</h3>
           <div className="grid grid-cols-3 gap-4 text-center">
-            {[['Swipes', stats.swipes], ['Matches', stats.matches], ['Gesprekken', stats.chats]].map(([label, value]) => (
+            {[['Gereageerd', stats.swipes], ['Matches', stats.matches], ['Gesprekken', stats.chats]].map(([label, value]) => (
               <div key={label}>
                 <p className="text-2xl font-bold">{value}</p>
                 <p className="text-sm text-gray-500">{label}</p>

@@ -1,7 +1,7 @@
 {
   "name": "Workstr",
   "short_name": "Workstr",
-  "description": "Swipe. Match. Word aangenomen.",
+  "description": "Scroll. Zie de werkvloer. Word aangenomen.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#ffffff",

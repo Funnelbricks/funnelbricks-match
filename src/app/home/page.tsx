@@ -7,7 +7,9 @@ import Icon from '@/components/Icon'
 import Loading from '@/components/Loading'
 import Logo from '@/components/Logo'
 import Wave, { Dial } from '@/components/Wave'
-import { photo } from '@/lib/photo'
+import Media from '@/components/Media'
+import { timeLeft } from '@/lib/deadline'
+import { cover } from '@/lib/photo'
 import { matchScore } from '@/lib/score'
 import { useSession } from '@/lib/session'
 import { createClient } from '@/lib/supabase/client'
@@ -17,7 +19,9 @@ interface Match {
   id: string
   matched_at: string
   status: string
-  vacancies: { id: string; title: string; companies: { name: string } }
+  accepted_at: string | null
+  respond_by: string
+  vacancies: { id: string; title: string; media?: string[]; companies: { name: string } }
   messages: { sender_id: string; read: boolean; created_at: string }[]
 }
 
@@ -44,7 +48,7 @@ export default function HomePage() {
         supabase.from('candidates').select('*').eq('id', candidateId).single(),
         supabase.from('vacancies').select('*, companies(name)').eq('status', 'active'),
         supabase.from('swipes').select('vacancy_id').eq('candidate_id', candidateId),
-        supabase.from('matches').select('id, matched_at, status, vacancies(id, title, companies(name)), messages(sender_id, read, created_at)').eq('candidate_id', candidateId).order('matched_at', { ascending: false }),
+        supabase.from('matches').select('id, matched_at, status, accepted_at, respond_by, vacancies(id, title, media, companies(name)), messages(sender_id, read, created_at)').eq('candidate_id', candidateId).order('matched_at', { ascending: false }),
         supabase.from('saved_vacancies').select('vacancy_id').eq('candidate_id', candidateId),
       ])
       const failed = me.error || vacancies.error || swipes.error || matches.error || saved.error
@@ -69,14 +73,15 @@ export default function HomePage() {
   const best = fresh[0]?.score ?? 0
   const average = fresh.length ? Math.round(fresh.reduce((n, v) => n + v.score, 0) / fresh.length) : 0
   const unread = matches.reduce((n, m) => n + m.messages.filter(x => !x.read && x.sender_id !== session.userId).length, 0)
-  const interviews = matches.filter(m => m.status === 'interview' || m.status === 'offer').length
   // Track runs from 40% to 100%
   const position = Math.max(0, Math.min(100, ((best - 40) / 60) * 100))
+  const accepted = matches.filter(m => m.accepted_at).length
+  const waiting = matches.filter(m => m.status === 'pending').length
   const chips = [
-    [matches.length, 'Matches', '/matches'],
+    [accepted, 'Matches', '/matches'],
+    [waiting, 'Wacht', '/home'],
     [unread, 'Berichten', '/matches'],
     [data.saved, 'Bewaard', '/swipe'],
-    [interviews, 'Gesprekken', '/matches'],
   ] as const
 
   return (
@@ -143,26 +148,28 @@ export default function HomePage() {
       </Wave>
 
       <Link href="/swipe" style={delay(8)} className="rise mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-[#16110d] text-white px-7 py-3.5 font-medium shadow-lg active:scale-95 transition-transform">
-        <Icon name="spark" className="w-4 h-4" fill /> Start met swipen
+        <Icon name="spark" className="w-4 h-4" fill /> Bekijk de video’s
       </Link>
 
       <section style={delay(9)} className="rise mt-6">
         <div className="flex justify-between items-center mb-3">
-          <h2 className="text-lg">Recente gesprekken</h2>
+          <h2 className="text-lg">Jouw reacties</h2>
           <Link href="/matches" className="text-sm text-gray-500">Alles</Link>
         </div>
-        {matches.length === 0 && <p className="text-sm text-gray-500">Swipe naar rechts voor je eerste match.</p>}
+        {matches.length === 0 && <p className="text-sm text-gray-500">Tik op Interesse bij een video. Je hoort binnen 72 uur iets.</p>}
         <div className="flex gap-3 overflow-x-auto -mx-4 px-4 pb-2 snap-x">
           {matches.map(m => {
             const last = m.messages.map(x => x.created_at).sort().at(-1) ?? m.matched_at
             return (
               <Link key={m.id} href={`/job?id=${m.vacancies.id}`} className="relative w-44 h-32 shrink-0 snap-start overflow-hidden rounded-2xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo(m.vacancies.id)} alt="" className="w-full h-full object-cover" />
+                <Media src={cover(m.vacancies)} className="w-full h-full object-cover" />
                 <span className="absolute inset-0 bg-gradient-to-b from-black/45 to-transparent" />
                 <span className="absolute top-2 left-2 right-2 flex items-center gap-1.5 text-white text-[11px]">
                   <span className="w-5 h-5 shrink-0 rounded-full bg-white text-black flex items-center justify-center"><Icon name="play" className="w-2.5 h-2.5" fill /></span>
                   <span className="truncate">{m.vacancies.companies.name} · {ago(last)}</span>
+                </span>
+                <span className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium">
+                  {m.status === 'pending' ? `⏱ ${timeLeft(m.respond_by)}` : m.accepted_at ? '✓ Match' : 'Niet verder'}
                 </span>
               </Link>
             )

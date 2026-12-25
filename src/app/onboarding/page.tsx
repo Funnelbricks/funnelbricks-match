@@ -198,7 +198,7 @@ export default function OnboardingPage() {
             {title('Wat brengt je hier?', 'Kies er een, dan richten we Workstr daarop in.')}
             {(
               [
-                ['candidate', 'Ik zoek werk', 'Upload je CV en swipe door vacatures die bij je passen.', 'user'],
+                ['candidate', 'Ik zoek werk', 'Bekijk video’s van werkplekken die bij je passen. Altijd gratis.', 'user'],
                 ['company', 'Ik ben recruiter', 'Plaats vacatures en ontmoet kandidaten die ja zeggen.', 'case'],
               ] as const
             ).map(([role, label, text, icon], i) => (
@@ -321,7 +321,7 @@ export default function OnboardingPage() {
               <>
                 {title('Jullie bedrijf', 'De gegevens die kandidaten zien.')}
                 {input('Bedrijfsnaam', 'company', 2, { autoComplete: 'organization', autoFocus: true, placeholder: 'TechCorp BV' })}
-                {input('KvK-nummer (mag later)', 'kvk', 3, { required: false, inputMode: 'numeric', pattern: '[0-9]{8}', title: '8 cijfers', placeholder: '12345678' })}
+                {input('KvK-nummer', 'kvk', 3, { inputMode: 'numeric', pattern: '[0-9]{8}', title: '8 cijfers', placeholder: '12345678' })}
                 {input('Website (mag later)', 'website', 4, { required: false, type: 'url', placeholder: 'https://' })}
               </>
             )}

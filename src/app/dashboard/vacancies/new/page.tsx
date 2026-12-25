@@ -23,6 +23,7 @@ export default function NewVacancyPage() {
     contract: 'vast',
     skills: '',
     mustHave: '',
+    hook: '',
   })
 
   async function handleSubmit(e: React.FormEvent) {
@@ -44,6 +45,7 @@ export default function NewVacancyPage() {
       // must-haves only count when they are also in the skills list
       skills: [...new Set([...splitSkills(form.skills), ...mustHave])],
       must_have_skills: mustHave,
+      hook: form.hook.trim() || null,
     }
     const { error } = await createClient().from('vacancies').insert({ ...fields, company_id: session.companyId, created_by: session.userId })
 
@@ -52,6 +54,7 @@ export default function NewVacancyPage() {
       setLoading(false)
       return
     }
+    // Videos and questions are added on the vacancy's own page
     router.push('/dashboard/vacancies')
   }
 
@@ -76,6 +79,11 @@ export default function NewVacancyPage() {
               required
             />
           </div>
+
+          <label className="block text-sm font-medium">
+            Openingszin over je video
+            <input value={form.hook} maxLength={90} onChange={e => setForm({ ...form, hook: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-full px-4 py-2 font-normal" placeholder="Zo ziet onze dinsdag eruit" />
+          </label>
 
           {/* Description */}
           <div>
@@ -118,13 +126,15 @@ export default function NewVacancyPage() {
           {/* Salary */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-1">Salaris min</label>
+              <label className="block text-sm font-medium mb-1">Salaris vanaf (verplicht, € per maand)</label>
               <input
                 type="number"
                 value={form.salaryMin}
                 onChange={(e) => setForm({ ...form, salaryMin: e.target.value })}
                 className="w-full border border-gray-200 rounded-full px-4 py-2"
                 placeholder="3500"
+                required
+                min="1"
               />
             </div>
             <div>

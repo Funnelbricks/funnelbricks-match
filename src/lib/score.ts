@@ -10,6 +10,8 @@ export function matchDetail(c: CandidateRow, v: VacancyRow, ideals: IdealRow[] =
         salaryMin: c.salary_min ?? undefined,
         salaryMax: c.salary_max ?? undefined,
         remotePreference: c.remote_preference,
+        location: c.location ?? undefined,
+        maxTravel: c.max_travel_km,
       },
       {
         id: v.id,
@@ -19,6 +21,7 @@ export function matchDetail(c: CandidateRow, v: VacancyRow, ideals: IdealRow[] =
         salaryMin: v.salary_min ?? undefined,
         salaryMax: v.salary_max ?? undefined,
         remoteType: v.remote_type,
+        location: v.location ?? undefined,
         idealCandidates: ideals.map(i => ({ id: i.id, skills: i.skills, experienceLevel: i.experience_level })),
       },
     )

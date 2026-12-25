@@ -7,6 +7,7 @@ import CountUp from '@/components/CountUp'
 import DashboardShell from '@/components/DashboardShell'
 import { ActiveFilters, SearchField, Segmented } from '@/components/Filters'
 import Icon from '@/components/Icon'
+import Inbox from '@/components/Inbox'
 import { useCompany, type Applicant } from '@/lib/company'
 import { STAGES, STAGE_DOT, ago } from '@/lib/types'
 import { usePrefs } from '@/lib/use-prefs'
@@ -102,6 +103,7 @@ export default function CandidatesPage() {
         <p className="text-gray-500">Laden...</p>
       ) : (
         <>
+          <Inbox pending={data.pending} onAnswer={(id, status) => update('matches', id, { status })} />
           <section className="rise flex flex-wrap items-center gap-6 rounded-[24px] p-6 text-white bg-[linear-gradient(110deg,#ff8b66_0%,#ff5a33_45%,#8d81f3_100%)]">
             <div className="relative w-28 h-28 flex flex-col items-center justify-center">
               <div className="dial absolute inset-0" aria-hidden />
