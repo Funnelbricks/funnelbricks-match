@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -23,7 +24,7 @@ export default function RegisterPage() {
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/onboarding/`,
       },
     })
 
@@ -92,9 +93,9 @@ export default function RegisterPage() {
 
         <p className="text-center text-sm text-gray-500">
           Al een account?{' '}
-          <a href="/login" className="text-black font-medium underline">
+          <Link href="/login" className="text-black font-medium underline">
             Inloggen
-          </a>
+          </Link>
         </p>
       </div>
     </main>

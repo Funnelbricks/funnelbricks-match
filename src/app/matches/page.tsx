@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useSession } from '@/lib/session'
@@ -66,7 +67,7 @@ export default function MatchesPage() {
         <div className="p-4">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-2xl font-bold">Matches</h1>
-            {session?.isCompany && <a href="/dashboard" className="text-sm text-gray-600">← Dashboard</a>}
+            {session?.isCompany && <Link href="/dashboard" className="text-sm text-gray-600">← Dashboard</Link>}
           </div>
           <div className="flex gap-2">
             {(['all', 'unread'] as const).map(f => (
@@ -86,7 +87,7 @@ export default function MatchesPage() {
 
       <div className="divide-y">
         {filtered.map(match => (
-          <a key={match.id} href={`/chat/${match.id}`} className="flex items-center gap-4 p-4 bg-white hover:bg-gray-50 active:bg-gray-100 transition">
+          <Link key={match.id} href={`/chat?id=${match.id}`} className="flex items-center gap-4 p-4 bg-white hover:bg-gray-50 active:bg-gray-100 transition">
             <div className="w-14 h-14 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center text-white text-xl font-bold">
               {match.name[0]}
             </div>
@@ -110,7 +111,7 @@ export default function MatchesPage() {
                 </div>
               )}
             </div>
-          </a>
+          </Link>
         ))}
       </div>
 
@@ -120,7 +121,7 @@ export default function MatchesPage() {
         <div className="text-center py-16 text-gray-500">
           <p className="text-lg">Geen matches</p>
           {session && !session.isCompany && (
-            <a href="/swipe" className="text-green-600 font-medium mt-2 inline-block">Start met swipen →</a>
+            <Link href="/swipe" className="text-green-600 font-medium mt-2 inline-block">Start met swipen →</Link>
           )}
         </div>
       )}

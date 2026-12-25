@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 export default function BottomNav() {
@@ -7,10 +8,10 @@ export default function BottomNav() {
   if (!['/swipe', '/profile', '/settings'].some(p => pathname.startsWith(p))) return null
 
   const item = (href: string, icon: string, label: string) => (
-    <a href={href} className={`flex flex-col items-center p-2 ${pathname === href ? 'text-black' : 'text-gray-400'}`}>
+    <Link href={href} className={`flex flex-col items-center p-2 ${pathname.startsWith(href) ? 'text-black' : 'text-gray-400'}`}>
       <span className="text-xl" aria-hidden>{icon}</span>
       <span className="text-xs">{label}</span>
-    </a>
+    </Link>
   )
 
   return (

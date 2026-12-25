@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useSession } from '@/lib/session'
@@ -58,7 +59,7 @@ export default function ProfilePage() {
     <div className="min-h-screen bg-gray-50 pb-24">
       <header className="bg-white border-b p-4 flex justify-between items-center">
         <h1 className="text-xl font-bold">Profiel</h1>
-        <a href="/settings" className="text-gray-500" aria-label="Instellingen">⚙️</a>
+        <Link href="/settings" className="text-gray-500" aria-label="Instellingen">⚙️</Link>
       </header>
 
       <form onSubmit={save} className="max-w-2xl mx-auto p-4 space-y-4">

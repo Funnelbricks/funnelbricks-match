@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useSession } from '@/lib/session'
@@ -78,7 +79,7 @@ export default function IdealCandidatesPage() {
           </button>
         </div>
 
-        <a href="/dashboard" className="inline-block mb-4 text-sm text-gray-600">← Dashboard</a>
+        <Link href="/dashboard" className="inline-block mb-4 text-sm text-gray-600">← Dashboard</Link>
         {error && <p className="text-red-500 mb-4">{error}</p>}
 
         {/* AI Insight */}

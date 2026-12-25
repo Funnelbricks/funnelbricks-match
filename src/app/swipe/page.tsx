@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useSession } from '@/lib/session'
@@ -147,12 +148,12 @@ export default function SwipePage() {
             >
               Verder swipen
             </button>
-            <a
-              href={`/chat/${match.matchId}`}
+            <Link
+              href={`/chat?id=${match.matchId}`}
               className="px-8 py-4 bg-white text-green-600 rounded-full font-semibold text-lg"
             >
               Stuur bericht
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -172,9 +173,9 @@ export default function SwipePage() {
               <div className="text-6xl mb-4">✨</div>
               <h2 className="text-2xl font-bold mb-2">Je bent bij!</h2>
               <p className="text-gray-500 mb-6">Nieuwe vacatures komen eraan</p>
-              <a href="/matches" className="bg-black text-white px-6 py-3 rounded-full font-medium">
+              <Link href="/matches" className="bg-black text-white px-6 py-3 rounded-full font-medium">
                 Bekijk je matches
-              </a>
+              </Link>
             </>
           )}
         </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -26,7 +27,7 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
       <header className="bg-white border-b p-4 flex items-center gap-3">
-        <a href={session?.isCompany ? '/dashboard' : '/profile'} aria-label="Terug" className="text-2xl">←</a>
+        <Link href={session?.isCompany ? '/dashboard' : '/profile'} aria-label="Terug" className="text-2xl">←</Link>
         <h1 className="text-xl font-bold">Instellingen</h1>
       </header>
 

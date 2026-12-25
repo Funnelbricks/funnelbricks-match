@@ -2,6 +2,8 @@
 
 Swipe-based job matching (Next.js + Supabase).
 
+Live: https://funnelbricks.github.io/funnelbricks-match/ (demo mode until the repository variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are set). Every push to `main` deploys.
+
 ## Run
 
 ```bash

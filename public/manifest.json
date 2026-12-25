@@ -2,9 +2,9 @@
   "name": "Funnelbricks",
   "short_name": "Funnelbricks",
   "description": "Swipe. Match. Word aangenomen.",
-  "start_url": "/",
+  "start_url": ".",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ff6700",
-  "icons": [{ "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "icons": [{ "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

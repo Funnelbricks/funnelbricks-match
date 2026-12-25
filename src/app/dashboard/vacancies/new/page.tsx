@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -57,7 +58,7 @@ export default function NewVacancyPage() {
     <main className="min-h-screen bg-gray-50">
       <div className="max-w-2xl mx-auto p-6">
         <div className="flex items-center gap-4 mb-6">
-          <a href="/dashboard" className="text-2xl">←</a>
+          <Link href="/dashboard" className="text-2xl">←</Link>
           <h1 className="text-2xl font-bold">Nieuwe vacature</h1>
         </div>
 

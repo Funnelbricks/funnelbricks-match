@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useSession } from '@/lib/session'
@@ -71,10 +72,10 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b p-4 flex flex-wrap items-center gap-4">
         <h1 className="text-xl font-bold mr-auto">{data.company}</h1>
-        <a href="/matches" className="text-sm text-gray-600 hover:text-black">Berichten</a>
-        <a href="/dashboard/ideal-candidates" className="text-sm text-gray-600 hover:text-black">Ideale kandidaten</a>
-        <a href="/settings" className="text-sm text-gray-600 hover:text-black">Instellingen</a>
-        <a href="/dashboard/vacancies/new" className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium">+ Vacature</a>
+        <Link href="/matches" className="text-sm text-gray-600 hover:text-black">Berichten</Link>
+        <Link href="/dashboard/ideal-candidates" className="text-sm text-gray-600 hover:text-black">Ideale kandidaten</Link>
+        <Link href="/settings" className="text-sm text-gray-600 hover:text-black">Instellingen</Link>
+        <Link href="/dashboard/vacancies/new" className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium">+ Vacature</Link>
       </header>
 
       <main className="p-4 md:p-6 space-y-6">
@@ -99,7 +100,7 @@ export default function DashboardPage() {
                   <p className="font-medium">{m.candidates.name} <span className="text-purple-600">{m.score}%</span></p>
                   <p className="text-sm text-gray-500">{m.vacancy.title}{m.candidates.skills?.length ? ` · ${m.candidates.skills.join(', ')}` : ''}</p>
                 </div>
-                <a href={`/chat/${m.id}`} className="text-sm text-purple-600 hover:underline">Chat</a>
+                <Link href={`/chat?id=${m.id}`} className="text-sm text-purple-600 hover:underline">Chat</Link>
                 <select
                   value={m.status}
                   onChange={e => setStatus('matches', m.id, e.target.value)}

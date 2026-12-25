@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { useParams } from 'next/navigation'
+import Link from 'next/link'
+import { Suspense, useState, useRef, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useSession } from '@/lib/session'
 
@@ -12,8 +13,8 @@ interface Message {
   created_at: string
 }
 
-export default function ChatPage() {
-  const { id } = useParams<{ id: string }>()
+function Chat() {
+  const id = useSearchParams().get('id') ?? ''
   const session = useSession()
   const [header, setHeader] = useState({ name: '', role: '' })
   const [messages, setMessages] = useState<Message[]>([])
@@ -84,7 +85,7 @@ export default function ChatPage() {
   return (
     <div className="h-dvh bg-gray-100 flex flex-col">
       <header className="bg-white border-b p-4 flex items-center gap-3">
-        <a href="/matches" className="text-2xl hover:opacity-70" aria-label="Terug">←</a>
+        <Link href="/matches" className="text-2xl hover:opacity-70" aria-label="Terug">←</Link>
         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center text-white font-bold">
           {header.name[0]}
         </div>
@@ -128,5 +129,13 @@ export default function ChatPage() {
         </button>
       </form>
     </div>
+  )
+}
+
+export default function ChatPage() {
+  return (
+    <Suspense>
+      <Chat />
+    </Suspense>
   )
 }

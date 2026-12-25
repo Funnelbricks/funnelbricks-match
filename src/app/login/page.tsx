@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -72,9 +73,9 @@ export default function LoginPage() {
 
         <p className="text-center text-sm text-gray-500">
           Nog geen account?{' '}
-          <a href="/register" className="text-black font-medium underline">
+          <Link href="/register" className="text-black font-medium underline">
             Registreren
-          </a>
+          </Link>
         </p>
       </div>
     </main>
