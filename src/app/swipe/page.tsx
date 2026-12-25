@@ -164,11 +164,11 @@ export default function SwipePage() {
           <h1 className="text-4xl font-bold mb-2">It&apos;s a Match!</h1>
           <p className="text-xl opacity-90 mb-1">{match.title}</p>
           <p className="text-lg opacity-75 mb-8">{match.company}</p>
-          <div className="flex gap-4 justify-center">
-            <button onClick={() => setMatch(null)} className="px-8 py-4 bg-white/20 backdrop-blur rounded-full font-medium text-lg">
+          <div className="flex gap-3 justify-center whitespace-nowrap">
+            <button onClick={() => setMatch(null)} className="px-6 py-4 bg-white/20 backdrop-blur rounded-full font-medium text-lg">
               Verder swipen
             </button>
-            <Link href={`/chat?id=${match.matchId}`} className="px-8 py-4 bg-black text-white rounded-full font-semibold text-lg">
+            <Link href={`/chat?id=${match.matchId}`} className="px-6 py-4 bg-black text-white rounded-full font-semibold text-lg">
               Stuur bericht
             </Link>
           </div>
