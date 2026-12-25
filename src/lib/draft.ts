@@ -31,6 +31,23 @@ export const loadDraft = (): Draft => ({ ...EMPTY, ...JSON.parse(localStorage.ge
 export const storeDraft = (draft: Draft) => localStorage.setItem(KEY, JSON.stringify(draft))
 export const clearDraft = () => localStorage.removeItem(KEY)
 
+/** Test phase: whatever was left empty gets an example value, so every screen still has content. */
+export function withExamples(d: Draft): Draft {
+  return {
+    ...d,
+    name: d.name || 'Test Kandidaat',
+    jobTitle: d.jobTitle || 'Frontend developer',
+    location: d.location || 'Amsterdam',
+    skills: d.skills.length ? d.skills : ['React', 'TypeScript', 'SQL'],
+    company: d.company || 'Testbedrijf BV',
+    city: d.city || 'Rotterdam',
+    sector: d.sector || 'Tech & IT',
+    size: d.size || '11-50',
+    contact: d.contact || 'Test Recruiter',
+    about: d.about || 'Voorbeeldtekst over het bedrijf.',
+  }
+}
+
 /** Turns the answers into a profile for a signed-in user (or the demo user). Returns the start page. */
 export async function saveProfile(userId: string, d: Draft) {
   if (DEMO) enterDemo(d.role as 'candidate' | 'company')

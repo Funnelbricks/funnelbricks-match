@@ -71,7 +71,7 @@ export default function LoginPage() {
           <span className="h-px flex-1 bg-gray-200" /> of met e-mail <span className="h-px flex-1 bg-gray-200" />
         </div>
 
-        <form onSubmit={login} className="rise space-y-3" style={delay(4)}>
+        <form onSubmit={login} noValidate={DEMO} className="rise space-y-3" style={delay(4)}>
           <input type="email" required autoComplete="email" placeholder="jij@voorbeeld.nl" aria-label="E-mailadres" value={email} onChange={e => setEmail(e.target.value)} className={FIELD} />
           <input type="password" required autoComplete="current-password" placeholder="Wachtwoord" aria-label="Wachtwoord" value={password} onChange={e => setPassword(e.target.value)} className={FIELD} />
           <button disabled={loading} className="w-full rounded-full bg-black py-4 font-medium text-white transition active:scale-95 disabled:opacity-60">{loading ? 'Bezig...' : 'Inloggen'}</button>

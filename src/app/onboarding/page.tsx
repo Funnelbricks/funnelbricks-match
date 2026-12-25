@@ -10,7 +10,7 @@ import Loading from '@/components/Loading'
 import Logo from '@/components/Logo'
 import Wave from '@/components/Wave'
 import { keepCv } from '@/lib/cv'
-import { EMPTY, loadDraft, saveProfile, storeDraft, type Draft } from '@/lib/draft'
+import { EMPTY, loadDraft, saveProfile, storeDraft, withExamples, type Draft } from '@/lib/draft'
 import { homeFor } from '@/lib/session'
 import { createClient, DEMO } from '@/lib/supabase/client'
 import { LEVEL_LABEL, REMOTE_LABEL, splitSkills } from '@/lib/types'
@@ -58,7 +58,10 @@ export default function OnboardingPage() {
   const [account, setAccount] = useState({ email: '', password: '' })
   const [own, setOwn] = useState('')
 
-  async function finish(id: string, d: Draft) {
+  async function finish(id: string, answers: Draft) {
+    // Demo = test phase: nothing is mandatory
+    const d = DEMO ? withExamples(answers) : answers
+    if (DEMO) setDraft(d)
     setBusy(true)
     setError('')
     try {
@@ -106,6 +109,7 @@ export default function OnboardingPage() {
 
   function next(e: React.FormEvent) {
     e.preventDefault()
+    if (DEMO) return go(draft!.step + 1)
     if (candidate && draft!.step === 2 && !draft!.cvName) return setError('Voeg eerst je CV toe.')
     if (candidate && draft!.step === 4 && draft!.skills.length < 3) return setError('Kies minimaal 3 skills.')
     if (!candidate && draft!.step === 2 && (!draft!.sector || !draft!.size)) return setError('Kies een sector en een grootte.')
@@ -235,7 +239,7 @@ export default function OnboardingPage() {
             <div className="rise flex items-center gap-3 text-sm text-gray-500" style={delay(3)}>
               <span className="h-px flex-1 bg-gray-200" /> of met e-mail <span className="h-px flex-1 bg-gray-200" />
             </div>
-            <form onSubmit={withEmail} className="rise space-y-3" style={delay(4)}>
+            <form onSubmit={withEmail} noValidate={DEMO} className="rise space-y-3" style={delay(4)}>
               <input type="email" required autoComplete="email" placeholder="jij@voorbeeld.nl" aria-label="E-mailadres" value={account.email} onChange={e => setAccount({ ...account, email: e.target.value })} className={FIELD} />
               <input type="password" required minLength={8} autoComplete="new-password" placeholder="Wachtwoord (min. 8 tekens)" aria-label="Wachtwoord" value={account.password} onChange={e => setAccount({ ...account, password: e.target.value })} className={FIELD} />
               <button disabled={busy} className="w-full rounded-full bg-black py-4 font-medium text-white transition active:scale-95 disabled:opacity-60">{busy ? 'Bezig...' : 'Account aanmaken'}</button>
@@ -244,7 +248,7 @@ export default function OnboardingPage() {
             {DEMO && <p className="text-center text-xs text-gray-500">Demo: er wordt geen echt account gemaakt en je wachtwoord wordt niet bewaard.</p>}
           </div>
         ) : (
-          <form onSubmit={next} className="flex-1 flex flex-col gap-4">
+          <form onSubmit={next} noValidate={DEMO} className="flex-1 flex flex-col gap-4">
             {candidate && draft.step === 1 && (
               <>
                 {title('Hoe heet je?', 'Zo zien bedrijven je na een match.')}
@@ -349,6 +353,7 @@ export default function OnboardingPage() {
 
             <div className="mt-auto pt-4">
               {error && <p className="mb-2 text-sm text-red-700" role="alert">{error}</p>}
+              {DEMO && <p className="mb-2 text-center text-xs text-gray-500">Testfase: je mag alles leeg laten en op Volgende tikken.</p>}
               <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-full bg-black py-4 font-medium text-white transition active:scale-95 disabled:opacity-60">
                 Volgende <Icon name="arrow" />
               </button>
