@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import CountUp from '@/components/CountUp'
+import { ActiveFilters, SearchField, Segmented } from '@/components/Filters'
 import DashboardShell from '@/components/DashboardShell'
 import Icon from '@/components/Icon'
 import VacancyOptimizer, { review } from '@/components/VacancyOptimizer'
@@ -35,6 +36,7 @@ export default function VacanciesPage() {
   const { data, error, update } = useCompany()
   const [filter, setFilter] = useState('')
   const [q, setQ] = useState('')
+  const [sort, setSort] = useState('new')
   const [optimize, setOptimize] = useState<string[] | null>(null)
 
   const all = data?.vacancies ?? []
@@ -42,7 +44,10 @@ export default function VacanciesPage() {
   const open = all.filter(v => v.status !== 'closed')
   const improvable = open.filter(v => reviews.get(v.id)!.suggestions.length)
   const quality = open.length ? Math.round(open.reduce((n, v) => n + reviews.get(v.id)!.score, 0) / open.length) : 0
+  const count = (id: string) => data?.applicants.filter(a => a.vacancy.id === id).length ?? 0
   const shown = all.filter(v => (!filter || v.status === filter) && `${v.title} ${v.location} ${(v.skills ?? []).join(' ')}`.toLowerCase().includes(q.toLowerCase()))
+  if (sort === 'quality') shown.sort((a, b) => reviews.get(a.id)!.score - reviews.get(b.id)!.score)
+  if (sort === 'matches') shown.sort((a, b) => count(b.id) - count(a.id))
 
   return (
     <DashboardShell
@@ -79,13 +84,25 @@ export default function VacanciesPage() {
             </button>
           </section>
 
-          <div className="my-4 flex flex-wrap items-center gap-2">
-            {FILTERS.map(([value, label]) => (
-              <button key={value} onClick={() => setFilter(value)} aria-pressed={filter === value} className={`rounded-full px-4 py-2 text-sm font-medium transition ${filter === value ? 'bg-black text-white' : 'bg-white shadow-sm text-gray-600'}`}>
-                {label} {value ? all.filter(v => v.status === value).length : all.length}
-              </button>
-            ))}
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Zoek op functie, plaats of skill" aria-label="Zoeken" className="ml-auto w-full sm:w-72 rounded-full bg-white shadow-sm px-5 py-2.5 text-sm" />
+          <div className="card p-3 my-4 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Segmented label="Status" value={filter} onChange={setFilter} options={FILTERS.map(([value, label]) => [value, label, value ? all.filter(v => v.status === value).length : all.length] as const)} />
+              <SearchField value={q} onChange={setQ} placeholder="Zoek op functie, plaats of skill" className="flex-1 min-w-56" />
+              <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sorteren" className="px-4 py-2.5 text-sm">
+                <option value="new">Nieuwste</option>
+                <option value="quality">Laagste kwaliteit</option>
+                <option value="matches">Meeste matches</option>
+              </select>
+            </div>
+            <ActiveFilters
+              chips={[
+                ...(filter ? [[STATUS[filter][0], () => setFilter('')] as [string, () => void]] : []),
+                ...(q ? [[`“${q}”`, () => setQ('')] as [string, () => void]] : []),
+              ]}
+              count={shown.length}
+              noun={['vacature', 'vacatures']}
+              onReset={() => { setFilter(''); setQ('') }}
+            />
           </div>
 
           {shown.length === 0 && <p className="text-gray-500">Geen vacatures.</p>}

@@ -100,7 +100,7 @@ function VacancyForm() {
               type="text"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2"
+              className="w-full border border-gray-200 rounded-full px-4 py-2"
               placeholder="bijv. Senior Frontend Developer"
               required
             />
@@ -126,7 +126,7 @@ function VacancyForm() {
                 type="text"
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2"
+                className="w-full border border-gray-200 rounded-full px-4 py-2"
                 placeholder="Amsterdam"
               />
             </div>
@@ -135,7 +135,7 @@ function VacancyForm() {
               <select
                 value={form.remote}
                 onChange={(e) => setForm({ ...form, remote: e.target.value })}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2"
+                className="w-full border border-gray-200 rounded-full px-4 py-2"
               >
                 <option value="remote">Remote</option>
                 <option value="hybrid">Hybrid</option>
@@ -152,7 +152,7 @@ function VacancyForm() {
                 type="number"
                 value={form.salaryMin}
                 onChange={(e) => setForm({ ...form, salaryMin: e.target.value })}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2"
+                className="w-full border border-gray-200 rounded-full px-4 py-2"
                 placeholder="3500"
               />
             </div>
@@ -162,7 +162,7 @@ function VacancyForm() {
                 type="number"
                 value={form.salaryMax}
                 onChange={(e) => setForm({ ...form, salaryMax: e.target.value })}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2"
+                className="w-full border border-gray-200 rounded-full px-4 py-2"
                 placeholder="5000"
               />
             </div>
@@ -174,7 +174,7 @@ function VacancyForm() {
             <select
               value={form.experience}
               onChange={(e) => setForm({ ...form, experience: e.target.value })}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2"
+              className="w-full border border-gray-200 rounded-full px-4 py-2"
             >
               <option value="junior">Junior</option>
               <option value="medior">Medior</option>
@@ -184,7 +184,7 @@ function VacancyForm() {
 
           <label className="block text-sm font-medium">
             Contract
-            <select value={form.contract} onChange={e => setForm({ ...form, contract: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-lg px-4 py-2 font-normal">
+            <select value={form.contract} onChange={e => setForm({ ...form, contract: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-full px-4 py-2 font-normal">
               {Object.entries(CONTRACT_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
@@ -196,7 +196,7 @@ function VacancyForm() {
               type="text"
               value={form.skills}
               onChange={(e) => setForm({ ...form, skills: e.target.value })}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2"
+              className="w-full border border-gray-200 rounded-full px-4 py-2"
               placeholder="React, TypeScript, Next.js"
             />
           </div>
@@ -208,7 +208,7 @@ function VacancyForm() {
               type="text"
               value={form.mustHave}
               onChange={(e) => setForm({ ...form, mustHave: e.target.value })}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2"
+              className="w-full border border-gray-200 rounded-full px-4 py-2"
               placeholder="React, TypeScript"
             />
           </div>

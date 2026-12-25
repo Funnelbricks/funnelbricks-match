@@ -18,6 +18,7 @@ const PATHS = {
   more: 'M6 12h.01M12 12h.01M18 12h.01',
   send: 'M21 4L3 11l7 3 3 7z',
   play: 'M8 5l11 7-11 7z',
+  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',
   upload: 'M12 16V4M7 9l5-5 5 5M4 17v3h16v-3',
 }
 

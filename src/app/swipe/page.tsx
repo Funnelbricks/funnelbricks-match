@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { reducedMotion } from '@/components/CountUp'
+import { ActiveFilters, SearchField, Segmented } from '@/components/Filters'
 import Icon from '@/components/Icon'
 import Loading from '@/components/Loading'
 import Logo from '@/components/Logo'
@@ -189,17 +190,9 @@ export default function SwipePage() {
       </header>
 
       <div className="px-4 pb-1 flex items-center gap-2">
-        {([['swipe', 'Swipen'], ['list', 'Alle vacatures'], ['saved', `Bewaard (${saved.length})`]] as const).map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap ${tab === key ? 'bg-black text-white' : 'bg-white text-gray-600'}`}
-          >
-            {label}
-          </button>
-        ))}
-        <button onClick={() => setShowFilters(true)} aria-label="Filters" className="ml-auto px-3 py-1.5 rounded-full text-sm bg-white text-gray-600 whitespace-nowrap">
-          <Icon name="filter" className="w-4 h-4 inline" /> {activeFilters || ''}
+        <Segmented label="Weergave" value={tab} onChange={setTab} options={[['swipe', 'Swipen'], ['list', 'Lijst'], ['saved', 'Bewaard', saved.length]]} />
+        <button onClick={() => setShowFilters(true)} aria-label="Filters" className={`ml-auto flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium shadow-sm ${activeFilters ? 'bg-[#16110d] text-white' : 'bg-white'}`}>
+          <Icon name="filter" className="w-4 h-4" /> Filter{activeFilters > 0 && <span className="rounded-full bg-green-500 px-1.5 text-[11px] text-white">{activeFilters}</span>}
         </button>
       </div>
 
@@ -296,13 +289,20 @@ export default function SwipePage() {
         )
       ) : (
         <div className="flex-1 overflow-y-auto px-4 py-2 space-y-3">
-          <input
-            value={filters.q}
-            onChange={e => setFilters({ ...filters, q: e.target.value })}
-            placeholder="Zoek op functie, bedrijf, plaats of skill"
-            aria-label="Zoeken"
-            className="w-full bg-white rounded-full px-5 py-3"
-          />
+          <SearchField value={filters.q} onChange={q => setFilters({ ...filters, q })} placeholder="Functie, bedrijf, plaats of skill" />
+          {tab === 'list' && (
+            <ActiveFilters
+              chips={[
+                ...(filters.remote ? [[REMOTE_LABEL[filters.remote], () => setFilters({ ...filters, remote: '' })] as [string, () => void]] : []),
+                ...(filters.level ? [[LEVEL_LABEL[filters.level], () => setFilters({ ...filters, level: '' })] as [string, () => void]] : []),
+                ...(filters.salary ? [[`Vanaf €${filters.salary}`, () => setFilters({ ...filters, salary: 0 })] as [string, () => void]] : []),
+                ...(filters.score ? [[`Match ${filters.score}%+`, () => setFilters({ ...filters, score: 0 })] as [string, () => void]] : []),
+              ]}
+              count={list.length}
+              noun={['vacature', 'vacatures']}
+              onReset={() => setFilters(NO_FILTERS)}
+            />
+          )}
           {list.length === 0 && <p className="text-center text-gray-500 py-10">{tab === 'saved' ? 'Tik op ⭐ om een vacature te bewaren.' : 'Geen vacatures gevonden.'}</p>}
           {list.map(job => (
             <button key={job.id} onClick={() => setOpen(job)} className="w-full text-left bg-white rounded-3xl shadow-sm p-4 flex gap-3">
@@ -360,31 +360,20 @@ export default function SwipePage() {
         <Sheet title="Filters" onClose={() => setShowFilters(false)}>
           {(
             [
-              ['remote', 'Werkwijze', REMOTE_LABEL],
-              ['level', 'Ervaring', LEVEL_LABEL],
+              ['Werkwijze', 'remote', [['', 'Alles'], ['remote', 'Remote'], ['hybrid', 'Hybride'], ['onsite', 'Kantoor']]],
+              ['Ervaring', 'level', [['', 'Alles'], ['junior', 'Junior'], ['medior', 'Medior'], ['senior', 'Senior']]],
+              ['Salaris per maand', 'salary', [[0, 'Alles'], [3000, '€3.000+'], [4000, '€4.000+'], [5000, '€5.000+']]],
+              ['Match score', 'score', [[0, 'Alles'], [50, '50%+'], [70, '70%+'], [90, '90%+']]],
             ] as const
-          ).map(([key, label, options]) => (
-            <label key={key} className="block text-sm text-gray-500">
-              {label}
-              <select value={filters[key]} onChange={e => setFilters({ ...filters, [key]: e.target.value })} className="mt-1 w-full border rounded-lg px-3 py-2 text-gray-900">
-                <option value="">Alles</option>
-                {Object.entries(options).map(([value, text]) => (
-                  <option key={value} value={value}>{text}</option>
-                ))}
-              </select>
-            </label>
+          ).map(([title, key, options]) => (
+            <div key={key}>
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">{title}</h3>
+              <Segmented<string | number> label={title} value={filters[key]} onChange={value => setFilters({ ...filters, [key]: value })} options={options} className="w-full" />
+            </div>
           ))}
-          <label className="block text-sm text-gray-500">
-            Minimaal salaris (p/m): {filters.salary ? `€${filters.salary}` : 'geen'}
-            <input type="range" min="0" max="7000" step="250" value={filters.salary} onChange={e => setFilters({ ...filters, salary: Number(e.target.value) })} className="w-full accent-green-500" />
-          </label>
-          <label className="block text-sm text-gray-500">
-            Minimale match score: {filters.score}%
-            <input type="range" min="0" max="90" step="10" value={filters.score} onChange={e => setFilters({ ...filters, score: Number(e.target.value) })} className="w-full accent-green-500" />
-          </label>
-          <div className="flex gap-3">
-            <button onClick={() => setFilters(NO_FILTERS)} className="flex-1 py-3 rounded-full bg-gray-100 font-medium">Wissen</button>
-            <button onClick={() => setShowFilters(false)} className="flex-1 py-3 rounded-full bg-black text-white font-medium">Toon {matching.length}</button>
+          <div className="flex gap-3 border-t pt-4">
+            <button onClick={() => setFilters(NO_FILTERS)} className="rounded-full px-6 py-3 font-medium underline">Wissen</button>
+            <button onClick={() => setShowFilters(false)} className="flex-1 py-3 rounded-full bg-black text-white font-medium">Toon {matching.length} {matching.length === 1 ? 'vacature' : 'vacatures'}</button>
           </div>
         </Sheet>
       )}

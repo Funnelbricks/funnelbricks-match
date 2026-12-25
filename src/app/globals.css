@@ -93,7 +93,87 @@
   }
 }
 
+/* Every dropdown in the app. Browsers without base-select fall back to their native menu. */
+select {
+  border-radius: 9999px;
+  cursor: pointer;
+}
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 0;
+    color: inherit;
+    border: 1px solid var(--color-gray-200);
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(20 18 12 / 0.05);
+    white-space: nowrap;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  select:hover,
+  select:open {
+    border-color: #16110d;
+  }
+  select::picker-icon {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    margin: 0 0.15rem 0.2rem auto;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    transition: rotate 0.2s, margin 0.2s;
+  }
+  select:open::picker-icon {
+    rotate: 225deg;
+    margin-bottom: -0.2rem;
+  }
+  select::picker(select) {
+    margin-block: 0.4rem;
+    min-width: max(anchor-size(width), 12rem);
+    max-height: 18rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 18px 40px -16px rgb(20 18 12 / 0.35);
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    color: #16110d;
+    cursor: pointer;
+  }
+  select option:hover,
+  select option:focus-visible {
+    background: var(--color-gray-100);
+    outline: none;
+  }
+  select option:checked {
+    background: #16110d;
+    color: #fff;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}
+
 @layer base {
+  button {
+    border-radius: 9999px;
+  }
   *,
   ::before,
   ::after {

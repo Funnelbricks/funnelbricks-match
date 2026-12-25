@@ -19,7 +19,7 @@ const SKILLS = ['React', 'TypeScript', 'Python', 'Node.js', 'SQL', 'Figma', 'AWS
 const SECTORS = ['Tech & IT', 'Bouw & techniek', 'Industrie', 'Zorg', 'Zakelijke diensten', 'Retail & horeca']
 const SIZES = ['1-10', '11-50', '51-200', '200+']
 const STEPS = { candidate: 6, company: 5 }
-const FIELD = 'mt-1 w-full rounded-2xl bg-white border px-4 py-3.5 text-base text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-black'
+const FIELD = 'mt-1 w-full rounded-full bg-white border px-5 py-3.5 text-base text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-black'
 const delay = (step: number) => ({ '--step': step }) as React.CSSProperties
 
 function Chips({ options, selected, onPick }: { options: readonly (readonly [string, string])[]; selected: string[]; onPick: (value: string) => void }) {
@@ -346,7 +346,7 @@ export default function OnboardingPage() {
                 {title('Waarom werken bij jullie?', 'Een paar zinnen zijn genoeg.')}
                 <label className="rise block text-sm font-medium" style={delay(2)}>
                   Over {draft.company}
-                  <textarea required minLength={20} autoFocus value={draft.about} onChange={e => set({ about: e.target.value })} placeholder="Wat maken jullie, en wat krijgt iemand bij jullie?" className={`${FIELD} h-36`} />
+                  <textarea required minLength={20} autoFocus value={draft.about} onChange={e => set({ about: e.target.value })} placeholder="Wat maken jullie, en wat krijgt iemand bij jullie?" className={`${FIELD} !rounded-3xl h-36`} />
                 </label>
               </>
             )}

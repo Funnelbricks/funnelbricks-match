@@ -10,7 +10,7 @@ import { useSession } from '@/lib/session'
 import { createClient } from '@/lib/supabase/client'
 import { LEVEL_LABEL, REMOTE_LABEL, initials, salaryText, type CandidateRow } from '@/lib/types'
 
-const FIELD = 'mt-1 w-full border rounded-lg px-3 py-2 text-gray-900'
+const FIELD = 'mt-1 w-full border rounded-full px-4 py-2 text-gray-900'
 const CARD = 'card p-6'
 
 export default function ProfilePage() {
@@ -122,7 +122,7 @@ export default function ProfilePage() {
             {text('Naam', 'name')}
             <label className="block text-sm text-gray-500">
               Over mij
-              <textarea value={draft.summary ?? ''} onChange={e => set({ summary: e.target.value })} className={`${FIELD} h-28`} />
+              <textarea value={draft.summary ?? ''} onChange={e => set({ summary: e.target.value })} className={`${FIELD} !rounded-3xl h-28`} />
             </label>
             {text('Locatie', 'location')}
             <div className="grid grid-cols-2 gap-4">

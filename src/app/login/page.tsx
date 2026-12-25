@@ -10,7 +10,7 @@ import { homeFor } from '@/lib/session'
 import { createClient, DEMO } from '@/lib/supabase/client'
 import { enterDemo } from '@/lib/supabase/demo'
 
-const FIELD = 'w-full rounded-2xl bg-white border px-4 py-3.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-black'
+const FIELD = 'w-full rounded-full bg-white border px-5 py-3.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-black'
 const delay = (step: number) => ({ '--step': step }) as React.CSSProperties
 
 export default function LoginPage() {

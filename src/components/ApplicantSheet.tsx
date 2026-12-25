@@ -72,7 +72,7 @@ export default function ApplicantSheet({ applicant: a, onClose, onStage, onNote 
       <div>
         <label className="block font-semibold mb-1" htmlFor="note">Notitie <span className="font-normal text-sm text-gray-500">(alleen voor je team)</span></label>
         <textarea id="note" value={note} onChange={e => { setNote(e.target.value); setSaved(false) }} className="w-full border rounded-2xl px-3 py-2 h-24" />
-        <button onClick={async () => setSaved(await onNote(note))} className="mt-2 px-4 py-2 rounded-lg bg-gray-100 text-sm font-medium">
+        <button onClick={async () => setSaved(await onNote(note))} className="mt-2 px-4 py-2 rounded-full bg-gray-100 text-sm font-medium">
           {saved ? 'Opgeslagen ✓' : 'Notitie opslaan'}
         </button>
       </div>

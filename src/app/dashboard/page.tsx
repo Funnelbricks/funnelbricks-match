@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import ApplicantSheet from '@/components/ApplicantSheet'
+import { Segmented } from '@/components/Filters'
 import DashboardShell from '@/components/DashboardShell'
 import Ratios, { DropOff } from '@/components/Ratios'
 import Wave, { Dial } from '@/components/Wave'
@@ -57,11 +58,7 @@ export default function DashboardPage() {
       error={error}
       actions={
         <>
-          <select value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Periode" className="border rounded-full px-3 py-2 text-sm bg-white">
-            <option value={30}>Laatste 30 dagen</option>
-            <option value={7}>Laatste 7 dagen</option>
-            <option value={90}>Laatste 90 dagen</option>
-          </select>
+          <Segmented label="Periode" value={days} onChange={setDays} options={[[7, '7 dagen'], [30, '30 dagen'], [90, '90 dagen']]} />
           <Link href="/dashboard/vacancies/new" className="bg-black text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-purple-700">+ Vacature</Link>
         </>
       }
@@ -100,7 +97,7 @@ export default function DashboardPage() {
               <div className="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
                 <div className="flex items-center gap-3">
                   <h3 className="font-semibold">Top Kandidaten</h3>
-                  <select value={vacancy} onChange={e => setVacancy(e.target.value)} aria-label="Vacature" className="text-sm border rounded-lg px-2 py-1 max-w-44">
+                  <select value={vacancy} onChange={e => setVacancy(e.target.value)} aria-label="Vacature" className="text-sm px-4 py-2 max-w-56">
                     <option value="">Alle vacatures</option>
                     {data.vacancies.map(v => <option key={v.id} value={v.id}>{v.title}</option>)}
                   </select>
@@ -138,10 +135,10 @@ export default function DashboardPage() {
                 <p className="text-sm text-purple-700 mt-1">{strong[0] ? `Begin met ${strong[0].candidate.name} voor ${strong[0].vacancy.title}` : 'Voeg ideale kandidaten toe voor scherpere scores'}</p>
               </div>
               {unread.length > 0 && (
-                <Link href="/matches" className="block bg-green-50 rounded-lg p-4 text-sm text-green-800 font-medium">💬 {unread.length} gesprek(ken) wachten op antwoord →</Link>
+                <Link href="/matches" className="block bg-green-50 rounded-full p-4 text-sm text-green-800 font-medium">💬 {unread.length} gesprek(ken) wachten op antwoord →</Link>
               )}
               {unanswered.length > 0 && (
-                <button onClick={() => setOpenId(unanswered[0].id)} className="block w-full text-left bg-orange-50 rounded-lg p-4 text-sm text-orange-800">
+                <button onClick={() => setOpenId(unanswered[0].id)} className="block w-full text-left bg-orange-50 rounded-full p-4 text-sm text-orange-800">
                   <b>{unanswered.length}</b> matches zonder bericht. Start bij {unanswered[0].candidate.name} →
                 </button>
               )}

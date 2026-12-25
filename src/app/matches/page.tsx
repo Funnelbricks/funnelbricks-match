@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import BottomNav from '@/components/BottomNav'
+import { Segmented } from '@/components/Filters'
 import { createClient } from '@/lib/supabase/client'
 import { useSession } from '@/lib/session'
 import { matchScore } from '@/lib/score'
@@ -77,19 +78,7 @@ export default function MatchesPage() {
               totalUnread > 0 && <span className="bg-green-500 text-white text-sm px-2 py-1 rounded-full">{totalUnread} nieuw</span>
             )}
           </div>
-          <div className="flex gap-2">
-            {(['all', 'unread'] as const).map(f => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition ${
-                  filter === f ? 'bg-black text-white' : 'bg-white text-gray-600'
-                }`}
-              >
-                {f === 'all' ? `Alles (${all.length})` : `Ongelezen (${totalUnread})`}
-              </button>
-            ))}
-          </div>
+          <Segmented label="Matches filteren" value={filter} onChange={setFilter} className="w-full" options={[['all', 'Alles', all.length], ['unread', 'Ongelezen', totalUnread]]} />
         </div>
       </header>
 

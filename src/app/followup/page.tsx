@@ -88,7 +88,7 @@ function FollowUpScreen() {
         <p className="mt-1.5 text-sm leading-snug">Op basis van je match: {data.job.title} bij {company}</p>
         <div className="mt-3 flex rounded-xl bg-white/15 p-1" role="group" aria-label="Toon">
           {TONES.map(t => (
-            <button key={t} onClick={() => pick(t, 0)} aria-pressed={tone === t} className={`flex-1 rounded-lg py-2 text-xs transition-all duration-300 ${tone === t ? 'bg-white text-[#16110d] shadow' : ''}`}>{t}</button>
+            <button key={t} onClick={() => pick(t, 0)} aria-pressed={tone === t} className={`flex-1 rounded-full py-2 text-xs transition-all duration-300 ${tone === t ? 'bg-white text-[#16110d] shadow' : ''}`}>{t}</button>
           ))}
         </div>
       </div>
@@ -100,7 +100,7 @@ function FollowUpScreen() {
         <p className="border-t pt-3 text-[9px] uppercase tracking-widest text-gray-500">Uit jullie match · tik om toe te voegen</p>
         <div className="mt-2 flex gap-2">
           {facts.map(([label, sentence]) => (
-            <button key={label} onClick={() => setBody(b => (b.includes(sentence) ? b : `${b}\n\n${sentence}`))} className="flex-1 min-w-0 truncate rounded-xl bg-gray-100 px-2 py-2.5 text-xs">{label}</button>
+            <button key={label} onClick={() => setBody(b => (b.includes(sentence) ? b : `${b}\n\n${sentence}`))} className="flex-1 min-w-0 truncate rounded-full bg-gray-100 px-2 py-2.5 text-xs">{label}</button>
           ))}
         </div>
       </div>
