@@ -110,6 +110,8 @@ function query(table: string) {
     delete: () => ((op = 'delete'), q),
     eq: (k: string, v: unknown) => (filters.push([k, v]), q),
     order: (k: string, o?: { ascending?: boolean }) => ((sort = [k, o?.ascending ?? true]), q),
+    // Only used to take the first row, followed by maybeSingle()
+    limit: () => q,
     single: () => ((single = true), q),
     maybeSingle: () => ((single = true), q),
     then: (ok: (v: unknown) => unknown, fail?: (e: unknown) => unknown) => new Promise(res => res(run())).then(ok, fail),
