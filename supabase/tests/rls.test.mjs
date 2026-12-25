@@ -15,6 +15,13 @@ await db.exec(`
   CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('app.uid', true), '')::uuid $$;
   CREATE ROLE anon; CREATE ROLE authenticated;
   CREATE PUBLICATION supabase_realtime;
+  CREATE SCHEMA storage;
+  CREATE TABLE storage.buckets (id text PRIMARY KEY, name text, public boolean, file_size_limit int, allowed_mime_types text[]);
+  CREATE TABLE storage.objects (bucket_id text, name text);
+  ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+  CREATE FUNCTION storage.foldername(n text) RETURNS text[] LANGUAGE sql AS $$ SELECT (string_to_array(n, '/'))[1:array_length(string_to_array(n, '/'), 1) - 1] $$;
+  GRANT USAGE ON SCHEMA storage TO authenticated;
+  GRANT ALL ON storage.objects TO authenticated;
   GRANT USAGE ON SCHEMA public, auth TO anon, authenticated;
   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
 `)
@@ -100,6 +107,12 @@ assert.equal(r.offerAcceptance, 50)
 assert.equal(r.timeToFill, 20)
 assert.deepEqual(r.biggest, { from: 'Match', to: 'Shortlist', lost: 75 })
 assert.equal(ratios({ liked: 0, vacancies: [], matches: [] }).shortlistRate, null)
+
+// CV files
+await as(anna, `INSERT INTO storage.objects VALUES ('cvs', $1)`, [`${anna}/cv.pdf`])
+await assert.rejects(as(eve, `INSERT INTO storage.objects VALUES ('cvs', $1)`, [`${anna}/x.pdf`]))
+assert.equal((await as(boss, `SELECT * FROM storage.objects`)).length, 1, 'matched company reads the CV')
+assert.equal((await as(eve, `SELECT * FROM storage.objects`)).length, 0)
 
 // An outsider gets nothing
 for (const t of ['matches', 'messages', 'candidates', 'company_members', 'swipes', 'ideal_candidates', 'saved_vacancies', 'match_notes', 'chat_overview'])

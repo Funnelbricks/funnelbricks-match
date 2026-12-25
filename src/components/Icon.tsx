@@ -14,6 +14,7 @@ const PATHS = {
   back: 'M15 5l-7 7 7 7',
   filter: 'M4 7h16M7 12h10M10 17h4',
   arrow: 'M5 12h14M13 6l6 6-6 6',
+  upload: 'M12 16V4M7 9l5-5 5 5M4 17v3h16v-3',
 }
 
 export type IconName = keyof typeof PATHS

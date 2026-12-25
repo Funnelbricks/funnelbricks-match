@@ -49,6 +49,12 @@
 @keyframes burst { from { scale: 0.4; opacity: 0; } 60% { scale: 1.06; opacity: 1; } }
 @keyframes float { 50% { translate: 0 -16px; } }
 @keyframes grow { from { width: 0; } }
+@keyframes slide-next { from { opacity: 0; translate: 44px 0; } }
+@keyframes slide-back { from { opacity: 0; translate: -44px 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@utility slide-next { animation: slide-next 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@utility slide-back { animation: slide-back 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@utility draw { stroke-dasharray: 1; animation: draw 0.7s ease-out 0.2s backwards; }
 
 /* Stagger with style={{ '--step': n }} */
 @utility rise {

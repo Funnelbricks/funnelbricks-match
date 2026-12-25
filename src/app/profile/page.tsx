@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import CvUpload from '@/components/CvUpload'
+import { openCv, uploadCv } from '@/lib/cv'
 import Icon from '@/components/Icon'
 import { useEffect, useState } from 'react'
 import { useSession } from '@/lib/session'
@@ -50,7 +52,7 @@ export default function ProfilePage() {
     [skills.length >= 3, 'minimaal 3 skills'],
     [profile.location, 'je locatie'],
     [profile.salary_min, 'je salariswens'],
-    [profile.cv_url, 'een link naar je CV'],
+    [profile.cv_url, 'je CV'],
     [profile.linkedin_url, 'je LinkedIn'],
   ]
   const missing = checks.filter(c => !c[0]).map(c => c[1])
@@ -65,7 +67,7 @@ export default function ProfilePage() {
 
   const set = (patch: Partial<CandidateRow>) => setDraft({ ...draft!, ...patch })
   const num = (v: string) => (v ? Math.max(0, Math.round(Number(v))) : null)
-  const text = (label: string, key: 'name' | 'location' | 'linkedin_url' | 'cv_url', type = 'text') => (
+  const text = (label: string, key: 'name' | 'location' | 'linkedin_url', type = 'text') => (
     <label className="block text-sm text-gray-500">
       {label}
       <input type={type} value={draft![key] ?? ''} onChange={e => set({ [key]: e.target.value })} required={key === 'name'} className={FIELD} />
@@ -111,8 +113,8 @@ export default function ProfilePage() {
           <form
             onSubmit={async e => {
               e.preventDefault()
-              const { name, summary, location, experience_level, remote_preference, salary_min, salary_max, linkedin_url, cv_url } = draft
-              if (await save({ name, summary, location, experience_level, remote_preference, salary_min, salary_max, linkedin_url, cv_url })) setDraft(null)
+              const { name, summary, location, experience_level, remote_preference, salary_min, salary_max, linkedin_url } = draft
+              if (await save({ name, summary, location, experience_level, remote_preference, salary_min, salary_max, linkedin_url })) setDraft(null)
             }}
             className={`${CARD} space-y-4`}
           >
@@ -139,7 +141,6 @@ export default function ProfilePage() {
               ))}
             </div>
             {text('LinkedIn URL', 'linkedin_url', 'url')}
-            {text('Link naar je CV', 'cv_url', 'url')}
             <div className="flex gap-3">
               <button type="button" onClick={() => setDraft(null)} className="flex-1 bg-gray-100 py-3 rounded-full font-medium">Annuleren</button>
               <button className="flex-1 bg-black text-white py-3 rounded-full font-medium">Opslaan</button>
@@ -170,6 +171,23 @@ export default function ProfilePage() {
             </div>
           </>
         )}
+
+        <div className={CARD}>
+          <div className="flex justify-between items-center mb-3">
+            <h3 className="font-semibold">CV</h3>
+            {profile.cv_url && <button onClick={() => openCv(profile.cv_url!)} className="text-sm underline">Openen</button>}
+          </div>
+          <CvUpload
+            name={profile.cv_url ? profile.cv_url.replace(/^local:/, '').split('/').pop()! : ''}
+            onFile={async file => {
+              try {
+                await save({ cv_url: await uploadCv(session!.userId, file) })
+              } catch (e) {
+                setStatus((e as Error).message)
+              }
+            }}
+          />
+        </div>
 
         <div className={CARD}>
           <h3 className="font-semibold mb-3">Skills</h3>

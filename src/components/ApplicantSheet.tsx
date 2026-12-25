@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { openCv } from '@/lib/cv'
 import ScoreBreakdown from '@/components/ScoreBreakdown'
 import Sheet from '@/components/Sheet'
 import type { Applicant } from '@/lib/company'
@@ -65,7 +66,7 @@ export default function ApplicantSheet({ applicant: a, onClose, onStage, onNote 
       {/* Candidate-supplied URLs: only http(s), never javascript: */}
       <div className="flex gap-4 text-sm text-purple-600">
         {/^https?:\/\//.test(c.linkedin_url ?? '') && <a href={c.linkedin_url!} target="_blank" rel="noreferrer">LinkedIn →</a>}
-        {/^https?:\/\//.test(c.cv_url ?? '') && <a href={c.cv_url!} target="_blank" rel="noreferrer">CV →</a>}
+        {c.cv_url && <button onClick={() => openCv(c.cv_url!)}>CV openen →</button>}
       </div>
 
       <div>
