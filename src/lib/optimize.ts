@@ -25,7 +25,7 @@ export interface Context {
   norm: (skill: string) => string
 }
 
-const KNOWN = ['React', 'TypeScript', 'JavaScript', 'Next.js', 'Node.js', 'Python', 'Java', 'Go', 'SQL', 'PostgreSQL', 'AWS', 'Docker', 'Kubernetes', 'Figma', 'User Research', 'Prototyping', 'PyTorch', 'MLOps', 'CSS', 'Tailwind CSS', 'Vue.js', 'Angular']
+const KNOWN = ['React', 'TypeScript', 'JavaScript', 'Next.js', 'Node.js', 'Python', 'Java', 'Go', 'SQL', 'PostgreSQL', 'AWS', 'Docker', 'Kubernetes', 'Figma', 'User Research', 'Prototyping', 'PyTorch', 'MLOps', 'UI Design', 'UX Design', 'CSS', 'Tailwind CSS', 'Vue.js', 'Angular']
 
 const pretty = (skill: string) => KNOWN.find(k => k.toLowerCase() === skill.toLowerCase()) ?? skill.replace(/\b\w/g, c => c.toUpperCase())
 
@@ -78,8 +78,9 @@ export function analyse(v: OptimizeVacancy, ctx: Context) {
   }
 
   score += Math.min(25, Math.round((skills.length / 4) * 25))
-  if (skills.length < 6) {
-    for (const [skill, why] of skillIdeas(v, ctx).slice(0, Math.max(1, 5 - skills.length))) {
+  // Four skills is enough; asking for more only narrows the pool, and the list would never be "done"
+  if (skills.length < 4) {
+    for (const [skill, why] of skillIdeas(v, ctx).slice(0, 4 - skills.length)) {
       suggestions.push({ id: `skill:${skill}`, label: `Skill toevoegen: ${skill}`, why, apply: now => ({ skills: [...(now.skills ?? []), skill] }) })
     }
   }
