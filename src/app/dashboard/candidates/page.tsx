@@ -170,7 +170,7 @@ export default function CandidatesPage() {
                     key={stage}
                     onDragOver={e => e.preventDefault()}
                     onDrop={e => move(e.dataTransfer.getData('text/plain'), stage)}
-                    className="flex-1 min-w-60 snap-start rounded-[28px] bg-gray-100 p-2 space-y-2 min-h-72"
+                    className="flex-1 min-w-52 snap-start rounded-[28px] bg-gray-100 p-2 space-y-2 min-h-72"
                   >
                     <h2 className="flex items-center gap-2 px-3 py-1.5 text-sm font-semibold">
                       <span className={`w-2 h-2 rounded-full ${STAGE_DOT[stage]}`} /> {label}
