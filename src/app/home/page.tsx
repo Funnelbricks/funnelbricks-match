@@ -89,7 +89,19 @@ export default function HomePage() {
         </div>
       </header>
 
-      <Wave top={<div className="pt-9 pb-2"><Dial value={fresh.length} label="nieuwe vacatures voor jou" size="w-48 h-48" /></div>}>
+      <Wave
+        top={<div className="pt-9 pb-2"><Dial value={fresh.length} label="nieuwe vacatures voor jou" size="w-48 h-48" /></div>}
+        footer={
+          <div style={delay(7)} className="rise flex justify-center gap-1.5 px-2 pb-3 pt-1">
+            {chips.map(([n, label, href]) => (
+              <Link key={label} href={href} className="flex items-center gap-1 rounded-full bg-white/20 px-2 py-1.5 text-[11px] whitespace-nowrap">
+                <span className="min-w-4 h-4 px-1 rounded-full bg-white/30 text-[10px] flex items-center justify-center">{n}</span>
+                {label}
+              </Link>
+            ))}
+          </div>
+        }
+      >
         <h1 style={delay(3)} className="rise text-center text-[22px]">{greeting()}, {data.me.name.split(' ')[0]}</h1>
         <p style={delay(4)} className="rise text-center text-xs text-white/85 mt-1">
           {fresh.length} nieuwe vacatures · {unread ? `${unread} bericht wacht op antwoord` : 'je bent helemaal bij'}
@@ -129,16 +141,6 @@ export default function HomePage() {
           })}
         </div>
       </Wave>
-
-      {/* Chips sit on the coral edge of the card */}
-      <div style={delay(7)} className="rise relative -mt-1 flex justify-center gap-1.5 rounded-b-3xl">
-        {chips.map(([n, label, href]) => (
-          <Link key={label} href={href} className="mt-3 flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1.5 text-xs">
-            <span className="min-w-4 h-4 px-1 rounded-full bg-white text-[10px] flex items-center justify-center">{n}</span>
-            {label}
-          </Link>
-        ))}
-      </div>
 
       <Link href="/swipe" style={delay(8)} className="rise mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-[#16110d] text-white px-7 py-3.5 font-medium shadow-lg active:scale-95 transition-transform">
         <Icon name="spark" className="w-4 h-4" fill /> Start met swipen

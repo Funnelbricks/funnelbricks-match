@@ -14,11 +14,12 @@ export function WavePanel({ children, className = '' }: { children: React.ReactN
 }
 
 /** Coral card with the wave panel: the signature surface of the app. */
-export default function Wave({ top, children, className = '' }: { top?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export default function Wave({ top, children, footer, className = '' }: { top?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
   return (
     <div className={`rise rounded-[24px] overflow-hidden text-white bg-[radial-gradient(120%_70%_at_12%_0%,#ffd3bd_0%,#ff8b66_32%,#ff6238_62%,#ff5a33_100%)] ${className}`}>
       {top}
       <WavePanel>{children}</WavePanel>
+      {footer}
     </div>
   )
 }
