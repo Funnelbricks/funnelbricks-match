@@ -15,7 +15,7 @@ export default function ScoreBreakdown({ detail, accent = 'bg-green-500' }: { de
           <div key={label} className="flex items-center gap-3 text-sm">
             <span className="w-20 text-gray-500">{label}</span>
             <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-              <div className={`h-full rounded-full ${accent}`} style={{ width: `${value}%` }} />
+              <div className={`grow h-full rounded-full ${accent}`} style={{ width: `${value}%` }} />
             </div>
             <span className="w-10 text-right font-medium">{value}%</span>
           </div>

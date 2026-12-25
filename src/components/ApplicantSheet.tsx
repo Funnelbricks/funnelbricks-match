@@ -1,5 +1,6 @@
 'use client'
 
+import MatchScore from '@/components/MatchScore'
 import Link from 'next/link'
 import { useState } from 'react'
 import { openCv } from '@/lib/cv'
@@ -47,7 +48,7 @@ export default function ApplicantSheet({ applicant: a, onClose, onStage, onNote 
       </Link>
 
       <div>
-        <h3 className="font-semibold mb-2">Match <span className="text-purple-600">{a.detail.score}%</span></h3>
+        <MatchScore score={a.detail.score} className="mb-5" />
         <ScoreBreakdown detail={a.detail} accent="bg-purple-600" />
         <ul className="mt-3 text-sm text-gray-600 list-disc pl-5">
           {a.detail.explanation.map(line => <li key={line}>{line}</li>)}

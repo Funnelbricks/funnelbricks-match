@@ -1,5 +1,6 @@
 'use client'
 
+import MatchScore from '@/components/MatchScore'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
@@ -68,10 +69,7 @@ function Detail({ a, userId, onStage, onNote, onSent }: Props) {
           <h2 className="text-3xl font-semibold">{c.name}</h2>
           <p className="text-sm text-white/90">{a.vacancy.title} · {c.location} · match {ago(a.matched_at)} geleden</p>
         </div>
-        <div className="text-center">
-          <p className="text-4xl font-light"><CountUp value={`${a.detail.score}%`} /></p>
-          <p className="text-xs text-white/90">match</p>
-        </div>
+        <MatchScore score={a.detail.score} size={136} />
         <Link href={`/chat?id=${a.id}`} className="flex items-center gap-2 rounded-full bg-white px-6 py-3.5 font-medium text-gray-900 shadow-lg">
           <Icon name="chat" className="w-4 h-4" /> Stuur bericht
         </Link>

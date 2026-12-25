@@ -1,5 +1,6 @@
 'use client'
 
+import MatchScore from '@/components/MatchScore'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { reducedMotion } from '@/components/CountUp'
@@ -9,7 +10,7 @@ import Loading from '@/components/Loading'
 import Logo from '@/components/Logo'
 import ScoreBreakdown from '@/components/ScoreBreakdown'
 import Sheet from '@/components/Sheet'
-import Wave, { Dial } from '@/components/Wave'
+import Wave from '@/components/Wave'
 import { matchDetail } from '@/lib/score'
 import { useSession } from '@/lib/session'
 import { streak } from '@/lib/streak'
@@ -162,7 +163,7 @@ export default function SwipePage() {
           <span key={dot} aria-hidden className={`float absolute rounded-full ${dot}`} style={{ animationDelay: delay }} />
         ))}
         <div className="burst text-center text-white px-6">
-          <Dial value={`${match.detail.score}%`} label="match" />
+          <MatchScore score={match.detail.score} size={200} className="mb-6" />
           <h1 className="text-4xl font-bold mb-2">It&apos;s a Match!</h1>
           <p className="text-xl opacity-90 mb-1">{match.title}</p>
           <p className="text-lg opacity-75 mb-8">{match.company}</p>
@@ -243,7 +244,7 @@ export default function SwipePage() {
                 {dragX < -50 && <div className="absolute top-8 right-8 border-4 border-red-500 text-red-500 bg-white text-3xl font-bold px-4 py-2 rounded-lg rotate-[20deg] z-10">NOPE</div>}
                 <Wave
                   className="shrink-0 !rounded-none"
-                  top={<div className="pt-4"><Dial value={`${current.detail.score}%`} label="match" size="w-32 h-32" /></div>}
+                  top={<div className="pt-5"><MatchScore key={current.id} score={current.detail.score} size={140} /></div>}
                 >
                   <h2 style={{ '--step': 1 } as React.CSSProperties} className="rise text-2xl font-medium text-center leading-tight">{current.title}</h2>
                   <p style={{ '--step': 1 } as React.CSSProperties} className="rise text-center text-white/85">{current.company}</p>
@@ -331,7 +332,7 @@ export default function SwipePage() {
             <p className="text-xl font-semibold mt-2">{salaryText(open.salary_min, open.salary_max)}</p>
           </div>
           <div>
-            <h3 className="font-semibold mb-2">Jouw match: <span className="text-green-600">{open.detail.score}%</span></h3>
+            <MatchScore score={open.detail.score} className="mb-5" />
             <ScoreBreakdown detail={open.detail} />
           </div>
           <div>

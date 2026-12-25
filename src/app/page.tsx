@@ -1,3 +1,4 @@
+import MatchScore from '@/components/MatchScore'
 import Link from "next/link";
 import DemoEntry from "@/components/DemoEntry";
 import Icon from "@/components/Icon";
@@ -26,10 +27,8 @@ export default function Home() {
       <div style={delay(1)} className="rise relative mt-4 overflow-hidden rounded-[24px] text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${BASE}/photos/p1.jpg`} alt="Twee collega's geven elkaar een high five" className="absolute inset-0 w-full h-full object-cover object-top" />
-        <div className="relative h-60 p-3">
-          <span className="burst inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs text-green-600" style={{ animationDelay: "1.9s" }}>
-            <span className="w-1.5 h-1.5 rounded-full bg-green-500" /> Match · 99%
-          </span>
+        <div className="relative h-60 p-4">
+          <MatchScore score={99} size={128} className="w-fit" />
         </div>
         <WavePanel className="relative">
           <h1 className="text-center text-[26px] leading-tight">Werk dat echt<br />bij je past.</h1>

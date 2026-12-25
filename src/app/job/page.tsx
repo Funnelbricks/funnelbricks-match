@@ -1,5 +1,6 @@
 'use client'
 
+import MatchScore from '@/components/MatchScore'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useState } from 'react'
@@ -106,12 +107,12 @@ function Job() {
       <div className="rise relative overflow-hidden rounded-[24px] text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo(job.id)} alt="" className="absolute inset-0 w-full h-full object-cover" />
-        <div className="relative flex justify-between items-start p-3 h-52">
-          <span className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs text-green-600">
+        <div className="relative flex justify-center items-start p-3 h-60">
+          <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs text-green-600">
             <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-            {match ? 'Match' : detail.score >= 90 ? 'Topmatch' : 'Vacature'}
+            {match ? 'Match' : 'Vacature'}
           </span>
-          <span className="rounded-lg border border-white/60 bg-black/35 px-3 py-1.5 text-xs">{detail.score} · {detail.score >= 85 ? 'Sterk' : detail.score >= 60 ? 'Goed' : 'Redelijk'}</span>
+          <MatchScore score={detail.score} size={164} className="mt-6" />
         </div>
         <WavePanel className="relative">
           <h2 className="text-center text-2xl leading-tight">{job.title}</h2>
