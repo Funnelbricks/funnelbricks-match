@@ -104,6 +104,7 @@ const write = (db: Record<string, Row[]>) => localStorage.setItem(KEY, JSON.stri
 
 export function enterDemo(role: 'candidate' | 'company') {
   localStorage.setItem(ROLE, role)
+  localStorage.setItem('workstr-role', role)
 }
 
 // The embedded relations the app selects

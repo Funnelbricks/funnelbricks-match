@@ -35,6 +35,7 @@ export function useSession(need: 'candidate' | 'company' | 'any' = 'any') {
       ])
       if (!candidate && !member) return router.replace('/onboarding')
       const isCompany = !!member
+      localStorage.setItem('workstr-role', isCompany ? 'company' : 'candidate')
       if (need === 'company' && !isCompany) return router.replace('/home')
       if (need === 'candidate' && !candidate) return router.replace('/dashboard')
 

@@ -19,14 +19,13 @@ export default function PhoneFrame({ children }: { children: React.ReactNode }) 
     const embedded = window.self !== window.top
     // Phones have no scrollbars
     document.documentElement.classList.toggle('embedded', embedded)
-    const company = path.startsWith('/dashboard')
-    if (company) sessionStorage.setItem('company', '1')
-    else if (!SHARED.some(p => path.startsWith(p))) sessionStorage.removeItem('company')
+    // Shared pages (chat, settings) follow the role of whoever is signed in
+    const company = path.startsWith('/dashboard') || (SHARED.some(p => path.startsWith(p)) && localStorage.getItem('workstr-role') === 'company')
     // The dashboard opened from inside the phone takes over the whole window
     if (embedded && company) window.top!.location.href = window.location.href
 
     const decide = () => {
-      const framed = !embedded && !company && !sessionStorage.getItem('company') && window.innerWidth >= 500 && window.innerHeight >= 500
+      const framed = !embedded && !company && window.innerWidth >= 500 && window.innerHeight >= 500
       setMode(prev => ({
         // Keep the first address: the phone navigates on its own from there
         src: framed ? (prev?.src ?? window.location.pathname + window.location.search) : null,
