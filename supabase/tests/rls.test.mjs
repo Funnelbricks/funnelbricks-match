@@ -149,6 +149,15 @@ assert.equal(parsePrefs('{"theme":"dark","enterSends":"no"}').theme, 'dark')
 assert.equal(parsePrefs('{"enterSends":"no"}').enterSends, true)
 assert.deepEqual(parsePrefs('{"callTimes":[]}').callTimes, DEFAULTS.callTimes)
 
+const { isVideo, mediaProblem } = await import('../../src/lib/media.ts')
+assert.ok(isVideo('https://x/a.MP4?t=1') && !isVideo('/photos/p1.jpg'))
+assert.equal(mediaProblem({ name: 'a.jpg', size: 1000 }), '')
+assert.match(mediaProblem({ name: 'a.exe', size: 1 }), /kies een foto/)
+assert.match(mediaProblem({ name: 'a.mp4', size: 40 * 1024 * 1024 }), /te groot/)
+
+await as(boss, `INSERT INTO storage.objects VALUES ('media', $1)`, [`${co.id}/a.mp4`])
+await assert.rejects(as(eve, `INSERT INTO storage.objects VALUES ('media', $1)`, [`${co.id}/b.mp4`]), 'only members add company media')
+
 // An outsider gets nothing
 for (const t of ['matches', 'messages', 'candidates', 'company_members', 'swipes', 'ideal_candidates', 'saved_vacancies', 'match_notes', 'chat_overview'])
   assert.equal((await as(eve, `SELECT * FROM ${t}`)).length, 0, `eve reads ${t}`)

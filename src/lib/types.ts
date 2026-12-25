@@ -14,6 +14,7 @@ export interface CandidateRow {
 }
 
 export interface VacancyRow {
+  media?: string[]
   id: string
   company_id: string
   title: string

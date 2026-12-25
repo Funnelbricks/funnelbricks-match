@@ -1,5 +1,6 @@
 'use client'
 
+import Media from '@/components/Media'
 import MatchScore from '@/components/MatchScore'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -11,7 +12,7 @@ import Sheet from '@/components/Sheet'
 import { WavePanel } from '@/components/Wave'
 import CountUp from '@/components/CountUp'
 import { slots } from '@/lib/followup'
-import { photo } from '@/lib/photo'
+import { cover } from '@/lib/photo'
 import { matchDetail } from '@/lib/score'
 import { useSession } from '@/lib/session'
 import { createClient } from '@/lib/supabase/client'
@@ -105,8 +106,7 @@ function Job() {
       </header>
 
       <div className="rise relative overflow-hidden rounded-[24px] text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(job.id)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        <Media src={cover(job)} className="absolute inset-0 w-full h-full object-cover" />
         <div className="relative flex justify-center items-start p-3 h-60">
           <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs text-green-600">
             <span className="w-1.5 h-1.5 rounded-full bg-green-500" />

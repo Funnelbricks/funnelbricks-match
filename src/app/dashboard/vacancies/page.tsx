@@ -1,5 +1,6 @@
 'use client'
 
+import Media from '@/components/Media'
 import Link from 'next/link'
 import { useState } from 'react'
 import CountUp from '@/components/CountUp'
@@ -8,7 +9,7 @@ import DashboardShell from '@/components/DashboardShell'
 import Icon from '@/components/Icon'
 import VacancyOptimizer, { review } from '@/components/VacancyOptimizer'
 import { useCompany } from '@/lib/company'
-import { photo } from '@/lib/photo'
+import { cover } from '@/lib/photo'
 import { LEVEL_LABEL, REMOTE_LABEL, ago, initials, salaryText } from '@/lib/types'
 
 const STATUS: Record<string, [string, string]> = {
@@ -115,8 +116,7 @@ export default function VacanciesPage() {
               return (
                 <article key={v.id} className="rise card relative overflow-hidden flex flex-col cursor-pointer transition-transform hover:-translate-y-1" style={delay(index)}>
                   <div className="relative h-28">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo(v.id)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    <Media src={cover(v)} className="absolute inset-0 w-full h-full object-cover" />
                     <span className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                     <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium">
                       <span className={`w-1.5 h-1.5 rounded-full ${dot}`} /> {label}

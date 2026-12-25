@@ -5,12 +5,13 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { reducedMotion } from '@/components/CountUp'
 import { ActiveFilters, SearchField, Segmented } from '@/components/Filters'
-import Icon from '@/components/Icon'
+import Icon, { type IconName } from '@/components/Icon'
 import Loading from '@/components/Loading'
 import Logo from '@/components/Logo'
 import ScoreBreakdown from '@/components/ScoreBreakdown'
 import Sheet from '@/components/Sheet'
-import Wave from '@/components/Wave'
+import Reel from '@/components/Reel'
+import { photo } from '@/lib/photo'
 import { matchDetail } from '@/lib/score'
 import { useSession } from '@/lib/session'
 import { streak } from '@/lib/streak'
@@ -23,6 +24,18 @@ type Tab = 'swipe' | 'list' | 'saved'
 // Far enough to leave the screen
 const EXIT = 700
 const NO_FILTERS = { q: '', remote: '', level: '', salary: 0, score: 0 }
+
+/** One round action in the rail on the right side of the video. */
+function Rail({ text, label, icon, onClick, big, filled, pressed, off }: { text: string; label: string; icon: IconName; onClick: () => void; big?: boolean; filled?: boolean; pressed?: boolean; off?: boolean }) {
+  return (
+    <span className="flex flex-col items-center gap-0.5">
+      <button type="button" onClick={onClick} disabled={off} aria-label={label} aria-pressed={pressed} className={`${big ? 'w-14 h-14 bg-green-500' : 'w-12 h-12 bg-black/45'} rounded-full backdrop-blur flex items-center justify-center shadow-lg transition-transform active:scale-90 disabled:opacity-35`}>
+        <Icon name={icon} fill={filled} className="w-6 h-6" />
+      </button>
+      <span aria-hidden>{text}</span>
+    </span>
+  )
+}
 
 export default function SwipePage() {
   const session = useSession('candidate')
@@ -40,6 +53,7 @@ export default function SwipePage() {
   const [error, setError] = useState('')
   const startX = useRef(0)
   const busy = useRef(false)
+  const moved = useRef(false)
 
   useEffect(() => {
     if (!session?.candidateId) return
@@ -75,7 +89,7 @@ export default function SwipePage() {
   )
   const queue = matching.filter(j => !seen.has(j.id))
   const current = queue[0]
-  const next = queue[1]
+  const immersive = tab === 'swipe' && !!current
   const list = tab === 'saved' ? (jobs ?? []).filter(j => saved.includes(j.id)) : matching
   const activeFilters = [filters.remote, filters.level, filters.salary, filters.score].filter(Boolean).length
   const today = swipes.filter(s => new Date(s.created_at).toDateString() === new Date().toDateString()).length
@@ -139,10 +153,14 @@ export default function SwipePage() {
 
   function handleStart(clientX: number) {
     setIsDragging(true)
+    moved.current = false
     startX.current = clientX
   }
   function handleMove(clientX: number) {
-    if (isDragging) setDragX(clientX - startX.current)
+    if (!isDragging) return
+    // A drag must not also count as a tap on the video
+    if (Math.abs(clientX - startX.current) > 8) moved.current = true
+    setDragX(clientX - startX.current)
   }
   function handleEnd() {
     if (!isDragging) return
@@ -181,20 +199,24 @@ export default function SwipePage() {
   }
 
   return (
-    <div className="h-dvh overflow-hidden bg-gray-50 flex flex-col max-w-lg mx-auto pb-20">
-      <header className="p-4 pb-2 flex items-center justify-between">
-        <Logo />
-        <div className="flex items-center gap-3">
-          <div className="bg-white px-3 py-1.5 rounded-full text-sm font-medium" title="Dagen op rij geswipet">{streak(swipes.map(s => s.created_at))} dagen streak</div>
-          <div className="text-sm text-gray-500">{today} vandaag</div>
+    <div className="relative h-dvh overflow-hidden bg-gray-50 flex flex-col max-w-lg mx-auto pb-20">
+      {/* While swiping the bar floats over the video */}
+      <div className={immersive ? 'absolute inset-x-0 top-0 z-20 px-3 pt-8' : ''}>
+        {!immersive && (
+          <header className="p-4 pb-2 flex items-center justify-between">
+            <Logo />
+            <div className="flex items-center gap-3">
+              <div className="bg-white px-3 py-1.5 rounded-full text-sm font-medium" title="Dagen op rij geswipet">{streak(swipes.map(s => s.created_at))} dagen streak</div>
+              <div className="text-sm text-gray-500">{today} vandaag</div>
+            </div>
+          </header>
+        )}
+        <div className={`flex items-center gap-2 ${immersive ? '' : 'px-4 pb-1'}`}>
+          <Segmented label="Weergave" value={tab} onChange={setTab} options={[['swipe', 'Swipen'], ['list', 'Lijst'], ['saved', 'Bewaard', saved.length]]} />
+          <button onClick={() => setShowFilters(true)} aria-label="Filters" className={`ml-auto flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium shadow-sm ${activeFilters ? 'bg-[#16110d] text-white' : 'bg-white'}`}>
+            <Icon name="filter" className="w-4 h-4" /> Filter{activeFilters > 0 && <span className="rounded-full bg-green-500 px-1.5 text-[11px] text-white">{activeFilters}</span>}
+          </button>
         </div>
-      </header>
-
-      <div className="px-4 pb-1 flex items-center gap-2">
-        <Segmented label="Weergave" value={tab} onChange={setTab} options={[['swipe', 'Swipen'], ['list', 'Lijst'], ['saved', 'Bewaard', saved.length]]} />
-        <button onClick={() => setShowFilters(true)} aria-label="Filters" className={`ml-auto flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium shadow-sm ${activeFilters ? 'bg-[#16110d] text-white' : 'bg-white'}`}>
-          <Icon name="filter" className="w-4 h-4" /> Filter{activeFilters > 0 && <span className="rounded-full bg-green-500 px-1.5 text-[11px] text-white">{activeFilters}</span>}
-        </button>
       </div>
 
       {error && <p className="px-4 text-red-500 text-sm" role="alert">{error}</p>}
@@ -218,10 +240,9 @@ export default function SwipePage() {
         ) : (
           <>
             <div className="flex-1 relative min-h-0">
-              {next && <div className="absolute inset-4 bg-white rounded-3xl shadow-lg scale-95 opacity-50" />}
               <div
                 key={current.id}
-                className="card-in absolute inset-4 bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col cursor-grab active:cursor-grabbing select-none touch-pan-y"
+                className="card-in absolute inset-0 overflow-hidden rounded-b-[28px] bg-[#16110d] text-white cursor-grab active:cursor-grabbing select-none touch-pan-y"
                 style={{
                   transform: `translateX(${dragX}px) rotate(${dragX / 20}deg)`,
                   // Leaving: dips back first, then flies (weight). Returning: springs past centre.
@@ -242,49 +263,37 @@ export default function SwipePage() {
               >
                 {dragX > 50 && <div className="absolute top-8 left-8 border-4 border-green-500 text-green-500 bg-white text-3xl font-bold px-4 py-2 rounded-lg rotate-[-20deg] z-10">LIKE</div>}
                 {dragX < -50 && <div className="absolute top-8 right-8 border-4 border-red-500 text-red-500 bg-white text-3xl font-bold px-4 py-2 rounded-lg rotate-[20deg] z-10">NOPE</div>}
-                <Wave
-                  className="shrink-0 !rounded-none"
-                  top={<div className="pt-5"><MatchScore key={current.id} score={current.detail.score} size={140} /></div>}
-                >
-                  <h2 style={{ '--step': 1 } as React.CSSProperties} className="rise text-2xl font-medium text-center leading-tight">{current.title}</h2>
-                  <p style={{ '--step': 1 } as React.CSSProperties} className="rise text-center text-white/85">{current.company}</p>
-                </Wave>
-                <div className="p-5 space-y-3 overflow-y-auto">
-                  <div style={{ '--step': 2 } as React.CSSProperties} className="rise flex flex-wrap gap-2 text-sm text-gray-600">
-                    {[current.location || 'Onbekend', REMOTE_LABEL[current.remote_type], LEVEL_LABEL[current.experience_level]].map(t => (
-                      <span key={t} className="border rounded-full px-3 py-1">{t}</span>
-                    ))}
+                <Reel media={current.media?.length ? current.media : [photo(current.id)]} paused={!!open || showFilters} canTap={() => !moved.current} />
+                <MatchScore key={current.id} score={current.detail.score} size={92} className="pointer-events-none absolute left-3 top-24" />
+
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end gap-3 p-4">
+                  <div key={current.id} className="min-w-0 flex-1 space-y-2 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]">
+                    <p style={{ '--step': 1 } as React.CSSProperties} className="rise flex items-center gap-2 font-semibold">
+                      <span className="w-9 h-9 shrink-0 rounded-full border-2 border-white bg-gradient-to-br from-[#ff8b66] to-[#8d81f3] flex items-center justify-center">{current.company[0]}</span>
+                      <span className="truncate">{current.company}</span>
+                    </p>
+                    <h2 style={{ '--step': 2 } as React.CSSProperties} className="rise text-2xl font-semibold leading-tight">{current.title}</h2>
+                    <p style={{ '--step': 3 } as React.CSSProperties} className="rise text-sm text-white/90">
+                      {salaryText(current.salary_min, current.salary_max)} · {current.location || 'Onbekend'} · {REMOTE_LABEL[current.remote_type]} · {LEVEL_LABEL[current.experience_level]}
+                    </p>
+                    <p style={{ '--step': 4 } as React.CSSProperties} className="rise line-clamp-2 text-sm text-white/85">{current.description}</p>
+                    <div style={{ '--step': 5 } as React.CSSProperties} className="rise flex flex-wrap gap-1.5">
+                      {(current.skills ?? []).slice(0, 4).map(skill => (
+                        <span key={skill} className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium backdrop-blur">{skill}</span>
+                      ))}
+                    </div>
                   </div>
-                  <p style={{ '--step': 2 } as React.CSSProperties} className="rise text-xl font-semibold">{salaryText(current.salary_min, current.salary_max)}</p>
-                  <div style={{ '--step': 3 } as React.CSSProperties} className="rise flex flex-wrap gap-2">
-                    {(current.skills ?? []).map(skill => (
-                      <span key={skill} className="bg-gray-100 px-3 py-1.5 rounded-full text-sm font-medium">{skill}</span>
-                    ))}
+
+                  {/* TikTok-style rail; presses here must not start a drag */}
+                  <div className="pointer-events-auto flex flex-col items-center gap-2.5 text-[11px]" onMouseDown={e => e.stopPropagation()} onTouchStart={e => e.stopPropagation()}>
+                    <Rail text="Interesse" label="Interessant" icon="heart" filled big onClick={() => swipe(current, 'right')} />
+                    <Rail text="Nee" label="Niet interessant" icon="cross" onClick={() => swipe(current, 'left')} />
+                    <Rail text="Bewaar" label="Bewaren" icon="star" filled={saved.includes(current.id)} pressed={saved.includes(current.id)} onClick={() => toggleSave(current.id)} />
+                    <Rail text="Info" label="Waarom deze match?" icon="info" onClick={() => setOpen(current)} />
+                    <Rail text="Terug" label="Ongedaan maken" icon="undo" off={!lastPass} onClick={undo} />
                   </div>
-                  <p style={{ '--step': 4 } as React.CSSProperties} className="rise text-gray-600 leading-relaxed">{current.description}</p>
-                  <button onClick={() => setOpen(current)} style={{ '--step': 5 } as React.CSSProperties} className="rise text-green-600 font-medium">Waarom deze match? →</button>
                 </div>
               </div>
-            </div>
-
-            <div className="px-4 py-3 flex justify-center items-center gap-3">
-              <button onClick={undo} disabled={!lastPass} aria-label="Ongedaan maken" className="w-12 h-12 rounded-full bg-white shadow flex items-center justify-center disabled:opacity-30">
-                <Icon name="undo" />
-              </button>
-              <button onClick={() => swipe(current, 'left')} aria-label="Niet interessant" className="w-16 h-16 rounded-full bg-white shadow-lg flex items-center justify-center active:scale-95 transition-transform">
-                <Icon name="cross" className="w-7 h-7" />
-              </button>
-              <button onClick={() => swipe(current, 'right')} aria-label="Interessant" className="h-16 px-8 rounded-full bg-black text-white shadow-lg flex items-center gap-2 font-medium active:scale-95 transition-transform">
-                <Icon name="heart" fill /> Interesse
-              </button>
-              <button
-                onClick={() => toggleSave(current.id)}
-                aria-label="Bewaren"
-                aria-pressed={saved.includes(current.id)}
-                className="w-12 h-12 rounded-full bg-white shadow flex items-center justify-center"
-              >
-                <Icon name="star" fill={saved.includes(current.id)} className={saved.includes(current.id) ? 'w-5 h-5 text-green-500' : 'w-5 h-5'} />
-              </button>
             </div>
           </>
         )

@@ -8,10 +8,12 @@ import CountUp from '@/components/CountUp'
 import DashboardShell from '@/components/DashboardShell'
 import { Segmented } from '@/components/Filters'
 import Icon from '@/components/Icon'
+import Media from '@/components/Media'
+import MediaManager from '@/components/MediaManager'
 import VacancyOptimizer, { review } from '@/components/VacancyOptimizer'
 import { useCompany, type CompanyData } from '@/lib/company'
 import { normalizeSkill } from '@/lib/matching/skills-graph'
-import { photo } from '@/lib/photo'
+import { cover } from '@/lib/photo'
 import { CONTRACT_LABEL, LEVEL_LABEL, REMOTE_LABEL, STAGES, ago, initials, splitSkills, type VacancyRow } from '@/lib/types'
 
 const FIELD = 'mt-1.5 w-full rounded-full border bg-white px-5 py-3 text-[15px] text-gray-900 focus:outline-none focus:border-black'
@@ -175,8 +177,7 @@ function Detail({ data, v, update, saveNote }: { data: CompanyData; v: VacancyRo
   return (
     <div className="max-w-6xl">
       <header className="rise relative overflow-hidden rounded-[24px] text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(v.id)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        <Media src={cover(v)} className="absolute inset-0 w-full h-full object-cover" />
         <span className="absolute inset-0 bg-gradient-to-r from-black/75 to-black/25" />
         <div className="relative p-6 min-h-44 flex flex-col justify-end gap-3">
           <h2 className="text-3xl font-semibold">{v.title}</h2>
@@ -188,7 +189,10 @@ function Detail({ data, v, update, saveNote }: { data: CompanyData; v: VacancyRo
       </header>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start">
+        <div className="space-y-4">
+        <MediaManager companyId={data.company.id} media={v.media ?? []} onSave={media => update('vacancies', v.id, { media })} />
         <Editor key={version} vacancy={v} onSave={patch => update('vacancies', v.id, patch)} onDirty={setDirty} />
+        </div>
 
         <div className="space-y-4">
           <section className="rounded-[24px] p-5 text-white bg-[linear-gradient(135deg,#ff8b66_0%,#ff5a33_50%,#8d81f3_100%)]">

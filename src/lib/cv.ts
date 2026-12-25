@@ -9,7 +9,7 @@ export function cvProblem(file: File) {
 }
 
 // The chosen file waits here until there is an account to upload it to (it survives the OAuth redirect)
-function idb<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<T>) {
+export function idb<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<T>) {
   return new Promise<T>((ok, fail) => {
     const open = indexedDB.open('workstr', 1)
     open.onupgradeneeded = () => open.result.createObjectStore('files')

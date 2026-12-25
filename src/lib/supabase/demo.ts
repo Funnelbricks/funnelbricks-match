@@ -5,7 +5,7 @@ import { stageStamps } from '@/lib/ratios'
 
 type Row = Record<string, any>
 
-const KEY = 'fb-demo-v4'
+const KEY = 'fb-demo-v5'
 const ROLE = 'fb-demo-role'
 const now = () => new Date().toISOString()
 const uid = () => Math.random().toString(36).slice(2)
@@ -14,7 +14,9 @@ const ago = (days: number) => new Date(Date.now() - days * 864e5).toISOString()
 
 function seed(): Record<string, Row[]> {
   const vac = (id: string, company_id: string, title: string, skills: string[], min: number, max: number, location: string, remote_type: string, experience_level: string, age: number, description: string) =>
-    ({ id, company_id, title, description, skills, must_have_skills: skills.slice(0, 1), location, remote_type, salary_min: min, salary_max: max, experience_level, contract_type: 'vast', status: 'active', created_at: ago(age) })
+    ({ id, company_id, title, description, skills, must_have_skills: skills.slice(0, 1), location, remote_type, salary_min: min, salary_max: max, experience_level, contract_type: 'vast', status: 'active', created_at: ago(age), media: media(Number(id.slice(1))) })
+  // Sample material: odd vacancies open with a video
+  const media = (n: number) => [...(n % 2 ? [`/videos/kantoor${((n >> 1) % 2) + 1}.mp4`] : []), `/photos/p${(n % 8) + 1}.jpg`, `/photos/p${((n + 3) % 8) + 1}.jpg`]
   const company = (id: string, name: string, description: string) => ({ id, name, description, website: null })
 
   const vacancies = [
@@ -138,7 +140,7 @@ function query(table: string) {
       rows = [Object.assign(existing, payload)]
     } else if (op === 'insert' || op === 'upsert') {
       const defaults: Row =
-        table === 'vacancies' ? { status: 'active' }
+        table === 'vacancies' ? { status: 'active', media: [] }
         : table === 'candidates' ? { experience_level: 'medior', remote_preference: 'hybrid', skills: [] }
         : table === 'messages' ? { read: false }
         : {}
