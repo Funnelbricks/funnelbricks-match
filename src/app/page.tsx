@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-6">
       <div className="max-w-md w-full text-center space-y-6">
-        <Logo />
+        <Logo size="w-14 h-14" text="text-4xl" />
         <Wave top={<div className="pt-8 pb-1"><Dial value="99%" label="jouw beste match" /></div>}>
           <h1 className="text-3xl font-medium tracking-tight">Swipe. Match.<br />Word aangenomen.</h1>
         </Wave>
