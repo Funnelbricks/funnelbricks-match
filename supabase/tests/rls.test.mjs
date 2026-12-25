@@ -118,6 +118,24 @@ const { followUp, slots, TONES } = await import('../../src/lib/followup.ts')
 for (const tone of TONES) for (const v of [0, 1]) assert.match(followUp({ me: 'Lisa de Vries', company: 'TechCorp', title: 'Dev', skills: [] }, tone, v).body, /Lisa/)
 assert.equal(slots(new Date('2026-12-25T12:00:00'))[0].startsWith('maandag 28'), true, 'skips the weekend')
 
+// Matching spellings + vacancy optimiser
+const { calculateSkillMatch, normalizeSkill, relatedSkills } = await import('../../src/lib/matching/skills-graph.ts')
+assert.equal(normalizeSkill('React.js'), normalizeSkill('reactjs'))
+assert.equal(normalizeSkill('Postgres'), 'postgresql')
+assert.equal(normalizeSkill('JS'), 'javascript')
+assert.equal(calculateSkillMatch(['JavaScript'], ['Node.js']).breakdown[0].match, 'inferred', 'node.js relations are found')
+const { analyse, applyAll, cleanRewrite } = await import('../../src/lib/optimize.ts')
+const ctx = { candidates: [{ skills: ['React', 'CSS'], salary_min: 5200 }], related: relatedSkills, norm: normalizeSkill }
+const weak = { title: 'Frontend Developer', description: 'Werken met React en Figma.', skills: ['React'], must_have_skills: [], location: 'Breda', remote_type: 'hybrid', salary_min: 4000, salary_max: 5000 }
+const before = analyse(weak, ctx)
+assert.ok(before.suggestions.some(s => s.id === 'skill:Figma'), 'reads skills from the text')
+assert.ok(before.suggestions.some(s => s.id === 'salary' && s.apply(weak).salary_max === 6000))
+const { next } = applyAll(weak, before.suggestions)
+assert.ok(analyse(next, ctx).score > before.score && analyse(next, ctx).score >= 90)
+assert.match(next.description, /Figma/)
+assert.equal(cleanRewrite('<b>kort</b>'), null)
+assert.equal(cleanRewrite(42), null)
+
 // An outsider gets nothing
 for (const t of ['matches', 'messages', 'candidates', 'company_members', 'swipes', 'ideal_candidates', 'saved_vacancies', 'match_notes', 'chat_overview'])
   assert.equal((await as(eve, `SELECT * FROM ${t}`)).length, 0, `eve reads ${t}`)

@@ -1,3 +1,5 @@
+import { normalizeSkill } from './skills-graph'
+
 // src/lib/matching/ideal-candidates.ts
 // Ideal Candidates - leer van voorbeelden
 
@@ -42,8 +44,8 @@ function compareToIdeal(
   ideal: IdealCandidate
 ): number {
   // Skills overlap
-  const candidateSkills = new Set(candidate.skills.map(s => s.toLowerCase()))
-  const idealSkills = ideal.skills.map(s => s.toLowerCase())
+  const candidateSkills = new Set(candidate.skills.map(normalizeSkill))
+  const idealSkills = ideal.skills.map(normalizeSkill)
   
   const overlap = idealSkills.filter(s => candidateSkills.has(s)).length
   const skillsScore = idealSkills.length > 0 

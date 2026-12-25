@@ -80,13 +80,31 @@ const SKILLS_GRAPH: Record<string, SkillRelation[]> = {
   ],
 }
 
-// Normaliseer skill naam
-function normalizeSkill(skill: string): string {
-  return skill.toLowerCase().trim()
-    .replace(/\.js$/, '')
-    .replace(/js$/, '')
-    .replace(/\s+/g, ' ')
+// Different spellings of the same skill
+const ALIASES: Record<string, string> = {
+  js: 'javascript',
+  ts: 'typescript',
+  postgres: 'postgresql',
+  k8s: 'kubernetes',
+  golang: 'go',
+  ux: 'ux design',
+  ui: 'ui design',
+  'amazon web services': 'aws',
+  nodejs: 'node',
 }
+
+// Normaliseer skill naam
+export function normalizeSkill(skill: string): string {
+  const clean = skill.toLowerCase().trim().replace(/\s+/g, ' ')
+  return ALIASES[clean] ?? clean.replace(/[. ]?js$/, '')
+}
+
+// The graph is written with readable names; look-ups need the normalised ones ("node.js" -> "node")
+const GRAPH: Record<string, SkillRelation[]> = Object.fromEntries(Object.entries(SKILLS_GRAPH).map(([k, v]) => [normalizeSkill(k), v]))
+
+/** Skills that are closely related to this one, strongest first. */
+export const relatedSkills = (skill: string) =>
+  [...(GRAPH[normalizeSkill(skill)] ?? [])].sort((a, b) => b.weight - a.weight).map(r => r.skill)
 
 // Bereken skill match met inference
 export function calculateSkillMatch(
@@ -164,7 +182,7 @@ function findInferredMatch(
   required: string,
   candidateSkills: string[]
 ): { from: string; weight: number } | null {
-  const relations = SKILLS_GRAPH[required] || []
+  const relations = GRAPH[required] || []
   
   for (const candidateSkill of candidateSkills) {
     // Check of candidate skill gerelateerd is aan required
@@ -176,7 +194,7 @@ function findInferredMatch(
     }
 
     // Check omgekeerd: is required gerelateerd aan candidate skill
-    const reverseRelations = SKILLS_GRAPH[candidateSkill] || []
+    const reverseRelations = GRAPH[candidateSkill] || []
     const reverseRelation = reverseRelations.find(r =>
       normalizeSkill(r.skill) === required
     )
