@@ -13,14 +13,14 @@ export function Segmented<T extends Value>({ label, value, options, onChange, cl
   className?: string
 }) {
   return (
-    <div role="group" aria-label={label} className={`inline-flex max-w-full overflow-x-auto rounded-full bg-gray-100 p-1 ${className}`}>
+    <div role="group" aria-label={label} className={`inline-flex max-w-full overflow-x-auto [scrollbar-width:none] rounded-full bg-gray-100 p-1 ${className}`}>
       {options.map(([v, text, count]) => (
         <button
           key={v}
           type="button"
           aria-pressed={value === v}
           onClick={() => onChange(v)}
-          className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${value === v ? 'bg-[#16110d] text-white shadow' : 'text-gray-600 hover:text-black'}`}
+          className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200 ${value === v ? 'bg-[#16110d] text-white shadow' : 'text-gray-600 hover:text-black'}`}
         >
           {text}
           {count !== undefined && <span className={`rounded-full px-1.5 text-[11px] ${value === v ? 'bg-white/20' : 'bg-white'}`}>{count}</span>}
