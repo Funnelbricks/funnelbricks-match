@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { reducedMotion } from '@/components/CountUp'
 import Icon from '@/components/Icon'
+import Loading from '@/components/Loading'
 import Logo from '@/components/Logo'
 import ScoreBreakdown from '@/components/ScoreBreakdown'
 import Sheet from '@/components/Sheet'
@@ -178,7 +179,7 @@ export default function SwipePage() {
   }
 
   return (
-    <div className="h-dvh overflow-hidden bg-gray-100 flex flex-col max-w-lg mx-auto pb-20">
+    <div className="h-dvh overflow-hidden bg-gray-50 flex flex-col max-w-lg mx-auto pb-20">
       <header className="p-4 pb-2 flex items-center justify-between">
         <Logo />
         <div className="flex items-center gap-3">
@@ -205,7 +206,7 @@ export default function SwipePage() {
       {error && <p className="px-4 text-red-500 text-sm" role="alert">{error}</p>}
 
       {!jobs ? (
-        <p className="m-auto text-gray-500">{error ? '' : 'Laden...'}</p>
+        <div className="m-auto">{!error && <Loading />}</div>
       ) : tab === 'swipe' ? (
         !current ? (
           <div className="m-auto text-center px-6">

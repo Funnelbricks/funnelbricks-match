@@ -84,7 +84,7 @@ function Chat() {
   }
 
   return (
-    <div className="h-dvh bg-gray-100 flex flex-col max-w-2xl mx-auto">
+    <div className="h-dvh bg-gray-50 flex flex-col max-w-2xl mx-auto">
       <header className="p-4 flex items-center gap-3">
         <Link href="/matches" className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center" aria-label="Terug"><Icon name="back" /></Link>
         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#f6a08f] to-[#8f78e0] flex items-center justify-center text-white font-bold">
@@ -94,6 +94,11 @@ function Chat() {
           <h1 className="font-semibold">{header.name}</h1>
           <p className="text-sm text-gray-500">{header.role}</p>
         </div>
+        {session && !session.isCompany && (
+          <Link href={`/followup?id=${id}`} aria-label="Opvolgbericht opstellen" className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center">
+            <Icon name="spark" />
+          </Link>
+        )}
       </header>
 
       {header.role && (
@@ -106,7 +111,7 @@ function Chat() {
           return (
             <div key={msg.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[80%] px-4 py-3 rounded-2xl ${mine ? 'bg-black text-white rounded-br-md' : 'bg-white shadow-sm rounded-bl-md'}`}>
-                <p className="leading-relaxed break-words">{msg.content}</p>
+                <p className="leading-relaxed break-words whitespace-pre-line">{msg.content}</p>
                 <p className="text-xs mt-1 text-gray-400">
                   {new Date(msg.created_at).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}
                 </p>

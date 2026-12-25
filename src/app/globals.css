@@ -1,11 +1,13 @@
 @import "tailwindcss";
 
-/* Recallo look: cream canvas, coral + lavender, black pills. The palette is remapped so existing classes follow. */
+/* Recallo look: white canvas, coral + lavender, black pills. The palette is remapped so existing classes follow. */
 @theme inline {
   --font-sans: var(--font-geist), Arial, sans-serif;
-  --color-gray-50: #f2f1ec;
-  --color-gray-100: #ebe9e3;
-  --color-gray-200: #e3e1da;
+  --color-gray-50: #ffffff;
+  --color-gray-100: #f4f4f3;
+  --color-gray-200: #ebebe9;
+  /* white on white needs an edge */
+  --shadow-sm: 0 0 0 1px rgb(20 18 12 / 0.07), 0 4px 14px -6px rgb(20 18 12 / 0.16);
   --color-green-50: #fef3f1;
   --color-green-100: #fde4df;
   --color-green-400: #f5927f;
@@ -31,7 +33,7 @@
 @utility card {
   background: #fff;
   border-radius: 1.5rem;
-  box-shadow: 0 1px 2px rgb(20 18 12 / 0.04), 0 10px 30px -18px rgb(20 18 12 / 0.18);
+  box-shadow: 0 0 0 1px rgb(20 18 12 / 0.06), 0 12px 32px -18px rgb(20 18 12 / 0.28);
 }
 
 /* Dotted dial around the big numbers */
@@ -49,6 +51,8 @@
 @keyframes burst { from { scale: 0.4; opacity: 0; } 60% { scale: 1.06; opacity: 1; } }
 @keyframes float { 50% { translate: 0 -16px; } }
 @keyframes grow { from { width: 0; } }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+@utility splash-out { animation: splash-out 0.5s ease 1.6s forwards; }
 @keyframes slide-next { from { opacity: 0; translate: 44px 0; } }
 @keyframes slide-back { from { opacity: 0; translate: -44px 0; } }
 @keyframes draw { from { stroke-dashoffset: 1; } }
@@ -81,6 +85,12 @@
 .embedded,
 .embedded * {
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-out {
+    display: none;
+  }
 }
 
 @layer base {

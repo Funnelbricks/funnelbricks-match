@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import AuthProviders from '@/components/AuthProviders'
 import CvUpload from '@/components/CvUpload'
 import Icon from '@/components/Icon'
+import Loading from '@/components/Loading'
 import Logo from '@/components/Logo'
 import Wave from '@/components/Wave'
 import { keepCv } from '@/lib/cv'
@@ -87,7 +88,7 @@ export default function OnboardingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once
   }, [])
 
-  if (!draft) return <p className="p-6 text-gray-500">Laden...</p>
+  if (!draft) return <Loading />
 
   const set = (patch: Partial<Draft>) => {
     const next = { ...draft, ...patch }

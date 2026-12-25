@@ -114,6 +114,10 @@ await assert.rejects(as(eve, `INSERT INTO storage.objects VALUES ('cvs', $1)`, [
 assert.equal((await as(boss, `SELECT * FROM storage.objects`)).length, 1, 'matched company reads the CV')
 assert.equal((await as(eve, `SELECT * FROM storage.objects`)).length, 0)
 
+const { followUp, slots, TONES } = await import('../../src/lib/followup.ts')
+for (const tone of TONES) for (const v of [0, 1]) assert.match(followUp({ me: 'Lisa de Vries', company: 'TechCorp', title: 'Dev', skills: [] }, tone, v).body, /Lisa/)
+assert.equal(slots(new Date('2026-12-25T12:00:00'))[0].startsWith('maandag 28'), true, 'skips the weekend')
+
 // An outsider gets nothing
 for (const t of ['matches', 'messages', 'candidates', 'company_members', 'swipes', 'ideal_candidates', 'saved_vacancies', 'match_notes', 'chat_overview'])
   assert.equal((await as(eve, `SELECT * FROM ${t}`)).length, 0, `eve reads ${t}`)

@@ -14,6 +14,10 @@ const PATHS = {
   back: 'M15 5l-7 7 7 7',
   filter: 'M4 7h16M7 12h10M10 17h4',
   arrow: 'M5 12h14M13 6l6 6-6 6',
+  calendar: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4',
+  more: 'M6 12h.01M12 12h.01M18 12h.01',
+  send: 'M21 4L3 11l7 3 3 7z',
+  play: 'M8 5l11 7-11 7z',
   upload: 'M12 16V4M7 9l5-5 5 5M4 17v3h16v-3',
 }
 

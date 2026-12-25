@@ -4,21 +4,32 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import CountUp from '@/components/CountUp'
 import Icon from '@/components/Icon'
+import Loading from '@/components/Loading'
 import Logo from '@/components/Logo'
 import Wave, { Dial } from '@/components/Wave'
+import { photo } from '@/lib/photo'
 import { matchScore } from '@/lib/score'
 import { useSession } from '@/lib/session'
-import { streak } from '@/lib/streak'
 import { createClient } from '@/lib/supabase/client'
-import { greeting, initials, type CandidateRow, type VacancyRow } from '@/lib/types'
+import { ago, greeting, initials, type CandidateRow, type VacancyRow } from '@/lib/types'
+
+interface Match {
+  id: string
+  matched_at: string
+  status: string
+  vacancies: { id: string; title: string; companies: { name: string } }
+  messages: { sender_id: string; read: boolean; created_at: string }[]
+}
 
 interface Home {
   me: CandidateRow
   fresh: (VacancyRow & { score: number })[]
-  matches: { id: string; company: string; title: string }[]
-  streak: number
+  matches: Match[]
   saved: number
 }
+
+const delay = (step: number) => ({ '--step': step }) as React.CSSProperties
+const ROUND = 'w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center'
 
 export default function HomePage() {
   const session = useSession('candidate')
@@ -32,83 +43,129 @@ export default function HomePage() {
       const [me, vacancies, swipes, matches, saved] = await Promise.all([
         supabase.from('candidates').select('*').eq('id', candidateId).single(),
         supabase.from('vacancies').select('*, companies(name)').eq('status', 'active'),
-        supabase.from('swipes').select('vacancy_id, created_at').eq('candidate_id', candidateId),
-        supabase.from('matches').select('id, candidate_id, vacancies(title, companies(name))').eq('candidate_id', candidateId).order('matched_at', { ascending: false }),
+        supabase.from('swipes').select('vacancy_id').eq('candidate_id', candidateId),
+        supabase.from('matches').select('id, matched_at, status, vacancies(id, title, companies(name)), messages(sender_id, read, created_at)').eq('candidate_id', candidateId).order('matched_at', { ascending: false }),
         supabase.from('saved_vacancies').select('vacancy_id').eq('candidate_id', candidateId),
       ])
       const failed = me.error || vacancies.error || swipes.error || matches.error || saved.error
       if (failed) return setError(failed.message)
-      const done = swipes.data as { vacancy_id: string; created_at: string }[]
-      const seen = new Set(done.map(s => s.vacancy_id))
+      const seen = new Set((swipes.data as { vacancy_id: string }[]).map(s => s.vacancy_id))
       setData({
         me: me.data as CandidateRow,
         fresh: (vacancies.data as VacancyRow[])
           .filter(v => !seen.has(v.id))
           .map(v => ({ ...v, score: matchScore(me.data as CandidateRow, v) }))
           .sort((a, b) => b.score - a.score),
-        matches: (matches.data as unknown as { id: string; vacancies: { title: string; companies: { name: string } } }[]).map(m => ({ id: m.id, company: m.vacancies.companies.name, title: m.vacancies.title })),
-        streak: streak(done.map(s => s.created_at)),
+        matches: matches.data as unknown as Match[],
         saved: saved.data!.length,
       })
     }
     load(session.candidateId)
   }, [session])
 
-  if (!data) return <p className="p-6 text-gray-500">{error || 'Laden...'}</p>
+  if (!data || !session) return <Loading error={error} />
 
-  const best = data.fresh[0]
+  const { fresh, matches } = data
+  const best = fresh[0]?.score ?? 0
+  const average = fresh.length ? Math.round(fresh.reduce((n, v) => n + v.score, 0) / fresh.length) : 0
+  const unread = matches.reduce((n, m) => n + m.messages.filter(x => !x.read && x.sender_id !== session.userId).length, 0)
+  const interviews = matches.filter(m => m.status === 'interview' || m.status === 'offer').length
+  // Track runs from 40% to 100%
+  const position = Math.max(0, Math.min(100, ((best - 40) / 60) * 100))
+  const chips = [
+    [matches.length, 'Matches', '/matches'],
+    [unread, 'Berichten', '/matches'],
+    [data.saved, 'Bewaard', '/swipe'],
+    [interviews, 'Gesprekken', '/matches'],
+  ] as const
 
   return (
-    <div className="max-w-lg mx-auto p-4 pb-28 space-y-4">
-      <header className="flex justify-between items-center">
-        <Logo />
-        <Link href="/profile" aria-label="Profiel" className="w-10 h-10 rounded-full bg-gradient-to-br from-[#f6a08f] to-[#8f78e0] text-white text-sm font-medium flex items-center justify-center">
-          {initials(data.me.name)}
-        </Link>
+    <div className="max-w-lg mx-auto px-4 pt-3 pb-28">
+      <header className="flex justify-between items-center mb-4">
+        <Link href="/" aria-label="Workstr startpagina"><Logo size="w-9 h-9" name={false} /></Link>
+        <div className="flex gap-2">
+          <Link href="/matches" aria-label="Agenda en matches" className={ROUND}><Icon name="calendar" /></Link>
+          <Link href="/profile" aria-label="Profiel" className={`${ROUND} !bg-[#16110d] text-white text-sm font-medium`}>{initials(data.me.name)}</Link>
+        </div>
       </header>
 
-      <Wave top={<div className="pt-8 pb-1"><Dial value={data.fresh.length} label="nieuwe vacatures voor jou" /></div>}>
-        <h1 style={{ '--step': 3 } as React.CSSProperties} className="rise text-center text-2xl font-medium">{greeting()}, {data.me.name.split(' ')[0]}</h1>
-        <p style={{ '--step': 4 } as React.CSSProperties} className="rise text-center text-sm text-white/80 mt-1">
-          {best ? `Beste match: ${best.title} bij ${best.companies?.name}` : 'Je hebt alles gezien. Morgen weer nieuwe.'}
+      <Wave top={<div className="pt-9 pb-2"><Dial value={fresh.length} label="nieuwe vacatures voor jou" size="w-48 h-48" /></div>}>
+        <h1 style={delay(3)} className="rise text-center text-[22px]">{greeting()}, {data.me.name.split(' ')[0]}</h1>
+        <p style={delay(4)} className="rise text-center text-xs text-white/85 mt-1">
+          {fresh.length} nieuwe vacatures · {unread ? `${unread} bericht wacht op antwoord` : 'je bent helemaal bij'}
         </p>
-        {best && (
-          <div style={{ '--step': 5 } as React.CSSProperties} className="rise mt-4 flex items-center gap-3 text-sm">
-            <span>Match</span>
-            <div className="flex-1 h-1.5 rounded-full bg-white/30">
-              <div className="grow h-full rounded-full bg-white" style={{ width: `${best.score}%` }} />
-            </div>
-            <span className="font-medium"><CountUp value={`${best.score}%`} /></span>
+
+        <div style={delay(5)} className="rise mt-5 flex items-center gap-3">
+          <div className="text-center">
+            <p className="text-base leading-none"><CountUp value={`${average}%`} /></p>
+            <p className="text-[9px] text-white/80 mt-1">Gemiddeld</p>
           </div>
-        )}
+          <div className="flex-1 relative h-9" aria-hidden>
+            <div className="absolute top-2.5 inset-x-0 h-px bg-white/60" />
+            {[40, 55, 70, 85, 100].map((n, i) => (
+              <span key={n} className="absolute top-1.5 -translate-x-1/2 flex flex-col items-center text-[8px] text-white/70" style={{ left: `${i * 25}%` }}>
+                <span className="w-px h-2 bg-white/60" />
+                {n}
+              </span>
+            ))}
+            <span className="absolute top-0 -translate-x-1/2 rounded-lg border border-white/80 bg-white/25 px-2 py-0.5 text-[10px] transition-all duration-1000" style={{ left: `${position}%` }}>{best}</span>
+          </div>
+          <div className="text-center">
+            <p className="text-base leading-none"><CountUp value={`${best}%`} /></p>
+            <p className="text-[9px] text-white/80 mt-1">Beste match</p>
+          </div>
+        </div>
+
+        {/* Dot waveform shaped by the scores of the open vacancies */}
+        <div style={delay(6)} className="rise mt-3 h-10 flex items-center justify-between" aria-hidden>
+          {Array.from({ length: 44 }, (_, i) => {
+            const score = fresh[i % Math.max(1, fresh.length)]?.score ?? 50
+            const dots = 1 + Math.round((score / 100) * 8 * Math.abs(Math.sin((i + 1) * 0.55)))
+            return (
+              <span key={i} className="flex flex-col gap-[2px]">
+                {Array.from({ length: dots }, (_, d) => <span key={d} className="w-[2.5px] h-[2.5px] rounded-full bg-white/80" />)}
+              </span>
+            )
+          })}
+        </div>
       </Wave>
 
-      <div style={{ '--step': 6 } as React.CSSProperties} className="rise flex justify-center gap-2 text-xs">
-        {[`${data.streak} dagen streak`, `${data.matches.length} ${data.matches.length === 1 ? 'match' : 'matches'}`, `${data.saved} bewaard`].map(t => (
-          <span key={t} className="bg-white rounded-full px-3 py-1.5">{t}</span>
+      {/* Chips sit on the coral edge of the card */}
+      <div style={delay(7)} className="rise relative -mt-1 flex justify-center gap-1.5 rounded-b-3xl">
+        {chips.map(([n, label, href]) => (
+          <Link key={label} href={href} className="mt-3 flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1.5 text-xs">
+            <span className="min-w-4 h-4 px-1 rounded-full bg-white text-[10px] flex items-center justify-center">{n}</span>
+            {label}
+          </Link>
         ))}
       </div>
 
-      <Link href="/swipe" style={{ '--step': 7 } as React.CSSProperties} className="rise mx-auto flex w-fit items-center gap-2 bg-black text-white rounded-full px-7 py-3.5 font-medium">
-        <Icon name="spark" /> Start met swipen
+      <Link href="/swipe" style={delay(8)} className="rise mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-[#16110d] text-white px-7 py-3.5 font-medium shadow-lg active:scale-95 transition-transform">
+        <Icon name="spark" className="w-4 h-4" fill /> Start met swipen
       </Link>
 
-      <section style={{ '--step': 8 } as React.CSSProperties} className="rise card p-4">
-        <div className="flex justify-between items-center mb-2">
-          <h2 className="font-medium">Recente matches</h2>
+      <section style={delay(9)} className="rise mt-6">
+        <div className="flex justify-between items-center mb-3">
+          <h2 className="text-lg">Recente gesprekken</h2>
           <Link href="/matches" className="text-sm text-gray-500">Alles</Link>
         </div>
-        {data.matches.length === 0 && <p className="text-sm text-gray-500">Swipe naar rechts voor je eerste match.</p>}
-        {data.matches.slice(0, 3).map(m => (
-          <Link key={m.id} href={`/chat?id=${m.id}`} className="flex items-center gap-3 py-2">
-            <span className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center text-sm">{m.company[0]}</span>
-            <span className="flex-1 min-w-0">
-              <span className="block font-medium truncate">{m.company}</span>
-              <span className="block text-sm text-gray-500 truncate">{m.title}</span>
-            </span>
-            <Icon name="arrow" className="w-4 h-4 text-gray-400" />
-          </Link>
-        ))}
+        {matches.length === 0 && <p className="text-sm text-gray-500">Swipe naar rechts voor je eerste match.</p>}
+        <div className="flex gap-3 overflow-x-auto -mx-4 px-4 pb-2 snap-x">
+          {matches.map(m => {
+            const last = m.messages.map(x => x.created_at).sort().at(-1) ?? m.matched_at
+            return (
+              <Link key={m.id} href={`/job?id=${m.vacancies.id}`} className="relative w-44 h-32 shrink-0 snap-start overflow-hidden rounded-2xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo(m.vacancies.id)} alt="" className="w-full h-full object-cover" />
+                <span className="absolute inset-0 bg-gradient-to-b from-black/45 to-transparent" />
+                <span className="absolute top-2 left-2 right-2 flex items-center gap-1.5 text-white text-[11px]">
+                  <span className="w-5 h-5 shrink-0 rounded-full bg-white text-black flex items-center justify-center"><Icon name="play" className="w-2.5 h-2.5" fill /></span>
+                  <span className="truncate">{m.vacancies.companies.name} · {ago(last)}</span>
+                </span>
+              </Link>
+            )
+          })}
+        </div>
       </section>
     </div>
   )

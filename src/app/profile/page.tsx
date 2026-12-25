@@ -5,6 +5,7 @@ import CvUpload from '@/components/CvUpload'
 import { openCv, uploadCv } from '@/lib/cv'
 import Icon from '@/components/Icon'
 import { useEffect, useState } from 'react'
+import Loading from '@/components/Loading'
 import { useSession } from '@/lib/session'
 import { createClient } from '@/lib/supabase/client'
 import { LEVEL_LABEL, REMOTE_LABEL, initials, salaryText, type CandidateRow } from '@/lib/types'
@@ -37,7 +38,7 @@ export default function ProfilePage() {
     load(session.candidateId)
   }, [session])
 
-  if (!profile) return <p className="p-4 text-gray-500">{status || 'Laden...'}</p>
+  if (!profile) return <Loading error={status} />
 
   async function save(patch: Partial<CandidateRow>) {
     const { error } = await createClient().from('candidates').update(patch).eq('id', profile!.id)
