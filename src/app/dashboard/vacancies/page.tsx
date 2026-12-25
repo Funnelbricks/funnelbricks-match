@@ -26,13 +26,13 @@ export default function VacanciesPage() {
       error={error}
       actions={
         <>
-          <select value={filter} onChange={e => setFilter(e.target.value)} aria-label="Status" className="border rounded-lg px-3 py-2 text-sm bg-white">
+          <select value={filter} onChange={e => setFilter(e.target.value)} aria-label="Status" className="border rounded-full px-3 py-2 text-sm bg-white">
             <option value="">Alle statussen</option>
             <option value="active">Actief</option>
             <option value="paused">Gepauzeerd</option>
             <option value="closed">Gesloten</option>
           </select>
-          <Link href="/dashboard/vacancies/new" className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium">+ Vacature</Link>
+          <Link href="/dashboard/vacancies/new" className="bg-black text-white px-4 py-2 rounded-full text-sm font-medium">+ Vacature</Link>
         </>
       }
     >
@@ -44,7 +44,7 @@ export default function VacanciesPage() {
           const matches = data!.applicants.filter(a => a.vacancy.id === v.id)
           const [label, style] = STATUS[v.status] ?? STATUS.draft
           return (
-            <article key={v.id} className="bg-white border rounded-xl p-4 space-y-3">
+            <article key={v.id} className="card p-4 space-y-3">
               <div className="flex gap-3 justify-between">
                 <div className="min-w-0">
                   <h2 className="font-semibold truncate">{v.title}</h2>

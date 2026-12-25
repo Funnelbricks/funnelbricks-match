@@ -1,13 +1,14 @@
 'use client'
 
 import Link from 'next/link'
+import Icon from '@/components/Icon'
 import { useEffect, useState } from 'react'
 import { useSession } from '@/lib/session'
 import { createClient } from '@/lib/supabase/client'
 import { LEVEL_LABEL, REMOTE_LABEL, initials, salaryText, type CandidateRow } from '@/lib/types'
 
 const FIELD = 'mt-1 w-full border rounded-lg px-3 py-2 text-gray-900'
-const CARD = 'bg-white rounded-xl border p-6'
+const CARD = 'card p-6'
 
 export default function ProfilePage() {
   const session = useSession('candidate')
@@ -72,15 +73,15 @@ export default function ProfilePage() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
-      <header className="bg-white border-b p-4 flex justify-between items-center">
-        <h1 className="text-xl font-bold">Profiel</h1>
-        <Link href="/settings" className="text-gray-500" aria-label="Instellingen">⚙️</Link>
+    <div className="min-h-screen bg-gray-50 pb-28">
+      <header className="max-w-2xl mx-auto p-4 pb-0 flex justify-between items-center">
+        <h1 className="text-2xl font-semibold tracking-tight">Profiel</h1>
+        <Link href="/settings" className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center" aria-label="Instellingen"><Icon name="gear" /></Link>
       </header>
 
       <div className="max-w-2xl mx-auto p-4 space-y-6">
-        <div className="bg-white rounded-xl border overflow-hidden">
-          <div className="h-24 bg-gradient-to-r from-green-400 to-emerald-500" />
+        <div className="card overflow-hidden">
+          <div className="h-24 bg-gradient-to-br from-[#f6a08f] via-[#ef5a46] to-[#8f78e0]" />
           <div className="px-6 pb-6">
             <div className="flex items-end gap-4 -mt-10">
               <div className="w-20 h-20 shrink-0 rounded-full bg-white border-4 border-white shadow-lg flex items-center justify-center text-2xl font-bold text-gray-600">
@@ -140,8 +141,8 @@ export default function ProfilePage() {
             {text('LinkedIn URL', 'linkedin_url', 'url')}
             {text('Link naar je CV', 'cv_url', 'url')}
             <div className="flex gap-3">
-              <button type="button" onClick={() => setDraft(null)} className="flex-1 bg-gray-100 py-3 rounded-lg font-medium">Annuleren</button>
-              <button className="flex-1 bg-black text-white py-3 rounded-lg font-medium">Opslaan</button>
+              <button type="button" onClick={() => setDraft(null)} className="flex-1 bg-gray-100 py-3 rounded-full font-medium">Annuleren</button>
+              <button className="flex-1 bg-black text-white py-3 rounded-full font-medium">Opslaan</button>
             </div>
           </form>
         ) : (
@@ -165,7 +166,7 @@ export default function ProfilePage() {
                   </div>
                 ))}
               </div>
-              <button onClick={() => setDraft(profile)} className="mt-4 w-full border rounded-lg py-2 font-medium">Profiel bewerken</button>
+              <button onClick={() => setDraft(profile)} className="mt-4 w-full bg-black text-white rounded-full py-3 font-medium">Profiel bewerken</button>
             </div>
           </>
         )}
@@ -181,7 +182,7 @@ export default function ProfilePage() {
           </div>
           <form onSubmit={addSkill} className="mt-3 flex gap-2">
             <input value={skill} onChange={e => setSkill(e.target.value)} placeholder="Skill toevoegen" aria-label="Skill toevoegen" className="flex-1 min-w-0 border border-dashed rounded-full px-4 py-1.5 text-sm" />
-            <button className="bg-green-500 text-white px-4 rounded-full text-sm font-medium">+ Toevoegen</button>
+            <button className="bg-black text-white px-4 rounded-full text-sm font-medium">+ Toevoegen</button>
           </form>
         </div>
 

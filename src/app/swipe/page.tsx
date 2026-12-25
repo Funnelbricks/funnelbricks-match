@@ -2,8 +2,11 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import Icon from '@/components/Icon'
+import Logo from '@/components/Logo'
 import ScoreBreakdown from '@/components/ScoreBreakdown'
 import Sheet from '@/components/Sheet'
+import Wave, { Dial } from '@/components/Wave'
 import { matchDetail } from '@/lib/score'
 import { useSession } from '@/lib/session'
 import { streak } from '@/lib/streak'
@@ -143,17 +146,17 @@ export default function SwipePage() {
 
   if (match) {
     return (
-      <div className="fixed inset-0 bg-gradient-to-b from-green-400 via-green-500 to-emerald-600 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-gradient-to-b from-[#f6a08f] via-[#ef5a46] to-[#8f78e0] flex items-center justify-center z-50">
         <div className="text-center text-white px-6">
-          <div className="text-7xl mb-4 animate-bounce">🎉</div>
+          <Dial value={`${match.detail.score}%`} label="match" />
           <h1 className="text-4xl font-bold mb-2">It&apos;s a Match!</h1>
           <p className="text-xl opacity-90 mb-1">{match.title}</p>
-          <p className="text-lg opacity-75 mb-8">{match.company} • {match.detail.score}%</p>
+          <p className="text-lg opacity-75 mb-8">{match.company}</p>
           <div className="flex gap-4 justify-center">
             <button onClick={() => setMatch(null)} className="px-8 py-4 bg-white/20 backdrop-blur rounded-full font-medium text-lg">
               Verder swipen
             </button>
-            <Link href={`/chat?id=${match.matchId}`} className="px-8 py-4 bg-white text-green-600 rounded-full font-semibold text-lg">
+            <Link href={`/chat?id=${match.matchId}`} className="px-8 py-4 bg-black text-white rounded-full font-semibold text-lg">
               Stuur bericht
             </Link>
           </div>
@@ -163,17 +166,11 @@ export default function SwipePage() {
   }
 
   return (
-    <div className="h-dvh bg-gray-100 flex flex-col max-w-lg mx-auto pb-16">
+    <div className="h-dvh bg-gray-100 flex flex-col max-w-lg mx-auto pb-20">
       <header className="p-4 pb-2 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-gradient-to-br from-green-400 to-emerald-500 rounded-lg" />
-          <span className="font-bold text-lg">JobMatch</span>
-        </div>
+        <Logo />
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 bg-orange-100 text-orange-600 px-3 py-1.5 rounded-full text-sm font-medium" title="Dagen op rij geswipet">
-            <span>🔥</span>
-            <span>{streak(swipes.map(s => s.created_at))}</span>
-          </div>
+          <div className="bg-white px-3 py-1.5 rounded-full text-sm font-medium" title="Dagen op rij geswipet">{streak(swipes.map(s => s.created_at))} dagen streak</div>
           <div className="text-sm text-gray-500">{today} vandaag</div>
         </div>
       </header>
@@ -189,7 +186,7 @@ export default function SwipePage() {
           </button>
         ))}
         <button onClick={() => setShowFilters(true)} aria-label="Filters" className="ml-auto px-3 py-1.5 rounded-full text-sm bg-white text-gray-600 whitespace-nowrap">
-          ⚙ {activeFilters || ''}
+          <Icon name="filter" className="w-4 h-4 inline" /> {activeFilters || ''}
         </button>
       </div>
 
@@ -200,7 +197,7 @@ export default function SwipePage() {
       ) : tab === 'swipe' ? (
         !current ? (
           <div className="m-auto text-center px-6">
-            <div className="text-6xl mb-4">✨</div>
+            <Icon name="spark" className="w-12 h-12 mx-auto mb-4 text-green-500" />
             <h2 className="text-2xl font-bold mb-2">Je bent bij!</h2>
             <p className="text-gray-500 mb-6">{activeFilters || filters.q ? 'Niets meer binnen je filters' : 'Nieuwe vacatures komen eraan'}</p>
             <div className="flex gap-3 justify-center">
@@ -233,21 +230,18 @@ export default function SwipePage() {
               >
                 {dragX > 50 && <div className="absolute top-8 left-8 border-4 border-green-500 text-green-500 bg-white text-3xl font-bold px-4 py-2 rounded-lg rotate-[-20deg] z-10">LIKE</div>}
                 {dragX < -50 && <div className="absolute top-8 right-8 border-4 border-red-500 text-red-500 bg-white text-3xl font-bold px-4 py-2 rounded-lg rotate-[20deg] z-10">NOPE</div>}
-                <div className="absolute top-4 right-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-2 rounded-full font-bold text-lg shadow-lg z-10">
-                  {current.detail.score}%
-                </div>
-                <div className="h-28 shrink-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-                  <span className="text-5xl font-bold text-white/20">{current.company[0]}</span>
-                </div>
+                <Wave
+                  className="shrink-0 !rounded-none"
+                  top={<div className="pt-4"><Dial value={`${current.detail.score}%`} label="match" size="w-32 h-32" /></div>}
+                >
+                  <h2 className="text-2xl font-medium text-center leading-tight">{current.title}</h2>
+                  <p className="text-center text-white/85">{current.company}</p>
+                </Wave>
                 <div className="p-5 space-y-3 overflow-y-auto">
-                  <div>
-                    <h2 className="text-2xl font-bold">{current.title}</h2>
-                    <p className="text-gray-600 text-lg">{current.company}</p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-gray-500">
-                    <span>📍 {current.location || 'Onbekend'}</span>
-                    <span>🏠 {REMOTE_LABEL[current.remote_type]}</span>
-                    <span>🎯 {LEVEL_LABEL[current.experience_level]}</span>
+                  <div className="flex flex-wrap gap-2 text-sm text-gray-600">
+                    {[current.location || 'Onbekend', REMOTE_LABEL[current.remote_type], LEVEL_LABEL[current.experience_level]].map(t => (
+                      <span key={t} className="border rounded-full px-3 py-1">{t}</span>
+                    ))}
                   </div>
                   <p className="text-xl font-semibold">{salaryText(current.salary_min, current.salary_max)}</p>
                   <div className="flex flex-wrap gap-2">
@@ -261,17 +255,23 @@ export default function SwipePage() {
               </div>
             </div>
 
-            <div className="px-4 py-3 flex justify-center items-center gap-4">
-              <button onClick={undo} disabled={!lastPass} aria-label="Ongedaan maken" className="w-12 h-12 rounded-full bg-white shadow text-xl disabled:opacity-30">↩</button>
-              <button onClick={() => swipe(current, 'left')} aria-label="Niet interessant" className="w-16 h-16 rounded-full bg-white shadow-lg text-3xl hover:scale-110 active:scale-95 transition-transform">✕</button>
-              <button onClick={() => swipe(current, 'right')} aria-label="Interessant" className="w-20 h-20 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 shadow-lg text-4xl text-white hover:scale-110 active:scale-95 transition-transform">♥</button>
+            <div className="px-4 py-3 flex justify-center items-center gap-3">
+              <button onClick={undo} disabled={!lastPass} aria-label="Ongedaan maken" className="w-12 h-12 rounded-full bg-white shadow flex items-center justify-center disabled:opacity-30">
+                <Icon name="undo" />
+              </button>
+              <button onClick={() => swipe(current, 'left')} aria-label="Niet interessant" className="w-16 h-16 rounded-full bg-white shadow-lg flex items-center justify-center active:scale-95 transition-transform">
+                <Icon name="cross" className="w-7 h-7" />
+              </button>
+              <button onClick={() => swipe(current, 'right')} aria-label="Interessant" className="h-16 px-8 rounded-full bg-black text-white shadow-lg flex items-center gap-2 font-medium active:scale-95 transition-transform">
+                <Icon name="heart" fill /> Interesse
+              </button>
               <button
                 onClick={() => toggleSave(current.id)}
                 aria-label="Bewaren"
                 aria-pressed={saved.includes(current.id)}
-                className={`w-16 h-16 rounded-full shadow-lg text-2xl hover:scale-110 active:scale-95 transition-transform ${saved.includes(current.id) ? 'bg-yellow-300' : 'bg-white'}`}
+                className="w-12 h-12 rounded-full bg-white shadow flex items-center justify-center"
               >
-                ⭐
+                <Icon name="star" fill={saved.includes(current.id)} className={saved.includes(current.id) ? 'w-5 h-5 text-green-500' : 'w-5 h-5'} />
               </button>
             </div>
           </>
@@ -287,8 +287,8 @@ export default function SwipePage() {
           />
           {list.length === 0 && <p className="text-center text-gray-500 py-10">{tab === 'saved' ? 'Tik op ⭐ om een vacature te bewaren.' : 'Geen vacatures gevonden.'}</p>}
           {list.map(job => (
-            <button key={job.id} onClick={() => setOpen(job)} className="w-full text-left bg-white rounded-2xl shadow-sm p-4 flex gap-3">
-              <span className="w-12 h-12 shrink-0 rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 text-white font-bold flex items-center justify-center">{job.company[0]}</span>
+            <button key={job.id} onClick={() => setOpen(job)} className="w-full text-left bg-white rounded-3xl shadow-sm p-4 flex gap-3">
+              <span className="w-12 h-12 shrink-0 rounded-xl bg-gradient-to-br from-[#f6a08f] to-[#8f78e0] text-white font-bold flex items-center justify-center">{job.company[0]}</span>
               <span className="flex-1 min-w-0">
                 <span className="block font-semibold truncate">{job.title}</span>
                 <span className="block text-sm text-gray-500 truncate">{job.company} · {job.location} · {REMOTE_LABEL[job.remote_type]}</span>
@@ -330,9 +330,9 @@ export default function SwipePage() {
             </div>
           )}
           <div className="flex gap-3">
-            <button onClick={() => toggleSave(open.id)} className="flex-1 py-3 rounded-xl bg-gray-100 font-medium">{saved.includes(open.id) ? '⭐ Bewaard' : '☆ Bewaren'}</button>
+            <button onClick={() => toggleSave(open.id)} className="flex-1 py-3 rounded-full bg-gray-100 font-medium">{saved.includes(open.id) ? '⭐ Bewaard' : '☆ Bewaren'}</button>
             {!seen.has(open.id) && (
-              <button onClick={() => swipe(open, 'right')} className="flex-1 py-3 rounded-xl bg-gradient-to-r from-green-500 to-emerald-500 text-white font-medium">♥ Interesse</button>
+              <button onClick={() => swipe(open, 'right')} className="flex-1 py-3 rounded-full bg-black text-white font-medium">♥ Interesse</button>
             )}
           </div>
         </Sheet>
@@ -365,8 +365,8 @@ export default function SwipePage() {
             <input type="range" min="0" max="90" step="10" value={filters.score} onChange={e => setFilters({ ...filters, score: Number(e.target.value) })} className="w-full accent-green-500" />
           </label>
           <div className="flex gap-3">
-            <button onClick={() => setFilters(NO_FILTERS)} className="flex-1 py-3 rounded-xl bg-gray-100 font-medium">Wissen</button>
-            <button onClick={() => setShowFilters(false)} className="flex-1 py-3 rounded-xl bg-black text-white font-medium">Toon {matching.length}</button>
+            <button onClick={() => setFilters(NO_FILTERS)} className="flex-1 py-3 rounded-full bg-gray-100 font-medium">Wissen</button>
+            <button onClick={() => setShowFilters(false)} className="flex-1 py-3 rounded-full bg-black text-white font-medium">Toon {matching.length}</button>
           </div>
         </Sheet>
       )}

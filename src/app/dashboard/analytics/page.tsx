@@ -50,12 +50,12 @@ export default function AnalyticsPage() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
           {sections.map(([title, rows]) => (
-            <section key={title} className="bg-white border rounded-xl p-4">
+            <section key={title} className="card p-4">
               <h2 className="font-semibold mb-3">{title}</h2>
               <Bars rows={rows} />
             </section>
           ))}
-          <section className="bg-white border rounded-xl p-4">
+          <section className="card p-4">
             <h2 className="font-semibold mb-1">Gemiddelde match score</h2>
             <p className="text-4xl font-bold text-purple-600">{all.length ? Math.round(all.reduce((n, a) => n + a.detail.score, 0) / all.length) : 0}%</p>
           </section>

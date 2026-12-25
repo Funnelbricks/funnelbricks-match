@@ -15,7 +15,7 @@ export interface Session {
 export async function homeFor(userId: string) {
   const { data } = await createClient().from('users').select('role, onboarding_completed').eq('id', userId).single()
   if (!data?.onboarding_completed) return '/onboarding'
-  return data.role === 'candidate' ? '/swipe' : '/dashboard'
+  return data.role === 'candidate' ? '/home' : '/dashboard'
 }
 
 /** Loads the logged-in user; redirects to login/onboarding/own home when the page is not for them. */
@@ -35,7 +35,7 @@ export function useSession(need: 'candidate' | 'company' | 'any' = 'any') {
       ])
       if (!candidate && !member) return router.replace('/onboarding')
       const isCompany = !!member
-      if (need === 'company' && !isCompany) return router.replace('/swipe')
+      if (need === 'company' && !isCompany) return router.replace('/home')
       if (need === 'candidate' && !candidate) return router.replace('/dashboard')
 
       setSession({

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Suspense, useState, useRef, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
+import Icon from '@/components/Icon'
 import { createClient } from '@/lib/supabase/client'
 import { useSession } from '@/lib/session'
 
@@ -84,9 +85,9 @@ function Chat() {
 
   return (
     <div className="h-dvh bg-gray-100 flex flex-col max-w-2xl mx-auto">
-      <header className="bg-white border-b p-4 flex items-center gap-3">
-        <Link href="/matches" className="text-2xl hover:opacity-70" aria-label="Terug">←</Link>
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center text-white font-bold">
+      <header className="p-4 flex items-center gap-3">
+        <Link href="/matches" className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center" aria-label="Terug"><Icon name="back" /></Link>
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#f6a08f] to-[#8f78e0] flex items-center justify-center text-white font-bold">
           {header.name[0]}
         </div>
         <div className="flex-1">
@@ -96,7 +97,7 @@ function Chat() {
       </header>
 
       {header.role && (
-        <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white p-3 text-center text-sm">🎉 Jullie matchten op {header.role}</div>
+        <div className="mx-4 rounded-full bg-gradient-to-r from-[#ef5a46] to-[#8f78e0] text-white py-2 px-4 text-center text-sm">Jullie matchten op {header.role}</div>
       )}
 
       <div className="flex-1 p-4 space-y-3 overflow-y-auto">
@@ -129,7 +130,7 @@ function Chat() {
         </div>
       )}
 
-      <form onSubmit={send} className="p-4 bg-white border-t flex gap-3">
+      <form onSubmit={send} className="p-4 flex gap-2">
         <input
           type="text"
           value={input}
@@ -137,7 +138,7 @@ function Chat() {
           placeholder="Typ een bericht..."
           aria-label="Bericht"
           maxLength={4000}
-          className="min-w-0 flex-1 bg-gray-100 rounded-full px-5 py-3 focus:outline-none focus:ring-2 focus:ring-black"
+          className="min-w-0 flex-1 bg-white shadow-sm rounded-full px-5 py-3 focus:outline-none focus:ring-2 focus:ring-black"
         />
         <button type="submit" disabled={!input.trim()} className="bg-black text-white px-6 py-3 rounded-full font-medium disabled:opacity-50">
           Verstuur

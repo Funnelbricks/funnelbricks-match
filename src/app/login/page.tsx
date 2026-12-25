@@ -65,7 +65,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-black text-white py-3 rounded-xl font-medium disabled:opacity-50"
+            className="w-full bg-black text-white py-3 rounded-full font-medium disabled:opacity-50"
           >
             {loading ? 'Bezig...' : 'Inloggen'}
           </button>

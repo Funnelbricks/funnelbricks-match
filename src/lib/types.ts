@@ -62,6 +62,10 @@ export function ago(iso: string) {
   return days === 1 ? '1 dag' : `${days} dagen`
 }
 
+export function greeting(hour = new Date().getHours()) {
+  return hour < 12 ? 'Goedemorgen' : hour < 18 ? 'Goedemiddag' : 'Goedenavond'
+}
+
 export const splitSkills = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean)
 
 export function salaryText(min: number | null, max: number | null) {

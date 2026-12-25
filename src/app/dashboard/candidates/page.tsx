@@ -22,7 +22,7 @@ export default function CandidatesPage() {
   const move = (id: string, status: string) => update('matches', id, { status })
 
   const card = (a: Applicant) => (
-    <div key={a.id} draggable onDragStart={e => e.dataTransfer.setData('text/plain', a.id)} className="bg-white border rounded-xl p-3 cursor-grab">
+    <div key={a.id} draggable onDragStart={e => e.dataTransfer.setData('text/plain', a.id)} className="card p-3 cursor-grab">
       <button onClick={() => setOpenId(a.id)} className="w-full text-left flex gap-3">
         <span className="w-9 h-9 shrink-0 bg-gray-100 rounded-full flex items-center justify-center text-sm font-medium text-gray-600">{initials(a.candidate.name)}</span>
         <span className="flex-1 min-w-0">
@@ -49,12 +49,12 @@ export default function CandidatesPage() {
       error={error}
       actions={
         <>
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Zoek naam, skill, plaats" aria-label="Zoeken" className="border rounded-lg px-3 py-2 text-sm bg-white" />
-          <select value={vacancy} onChange={e => setVacancy(e.target.value)} aria-label="Vacature" className="border rounded-lg px-3 py-2 text-sm bg-white max-w-44">
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Zoek naam, skill, plaats" aria-label="Zoeken" className="border rounded-full px-3 py-2 text-sm bg-white" />
+          <select value={vacancy} onChange={e => setVacancy(e.target.value)} aria-label="Vacature" className="border rounded-full px-3 py-2 text-sm bg-white max-w-44">
             <option value="">Alle vacatures</option>
             {data?.vacancies.map(v => <option key={v.id} value={v.id}>{v.title}</option>)}
           </select>
-          <button onClick={() => setView(view === 'board' ? 'list' : 'board')} className="border rounded-lg px-3 py-2 text-sm bg-white">{view === 'board' ? '☰ Lijst' : '▦ Bord'}</button>
+          <button onClick={() => setView(view === 'board' ? 'list' : 'board')} className="border rounded-full px-3 py-2 text-sm bg-white">{view === 'board' ? '☰ Lijst' : '▦ Bord'}</button>
         </>
       }
     >

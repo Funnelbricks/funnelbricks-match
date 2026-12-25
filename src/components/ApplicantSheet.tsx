@@ -34,14 +34,14 @@ export default function ApplicantSheet({ applicant: a, onClose, onStage, onNote 
             key={value}
             onClick={() => onStage(value)}
             aria-pressed={a.status === value}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium ${a.status === value ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-600'}`}
+            className={`px-3 py-1.5 rounded-full text-sm font-medium ${a.status === value ? 'bg-black text-white' : 'bg-gray-100 text-gray-600'}`}
           >
             {label}
           </button>
         ))}
       </div>
 
-      <Link href={`/chat?id=${a.id}`} className="block text-center bg-purple-600 text-white py-3 rounded-xl font-medium">
+      <Link href={`/chat?id=${a.id}`} className="block text-center bg-black text-white py-3 rounded-full font-medium">
         Stuur bericht{a.messages.length ? ` (${a.messages.length})` : ''}
       </Link>
 
@@ -70,7 +70,7 @@ export default function ApplicantSheet({ applicant: a, onClose, onStage, onNote 
 
       <div>
         <label className="block font-semibold mb-1" htmlFor="note">Notitie <span className="font-normal text-sm text-gray-500">(alleen voor je team)</span></label>
-        <textarea id="note" value={note} onChange={e => { setNote(e.target.value); setSaved(false) }} className="w-full border rounded-lg px-3 py-2 h-24" />
+        <textarea id="note" value={note} onChange={e => { setNote(e.target.value); setSaved(false) }} className="w-full border rounded-2xl px-3 py-2 h-24" />
         <button onClick={async () => setSaved(await onNote(note))} className="mt-2 px-4 py-2 rounded-lg bg-gray-100 text-sm font-medium">
           {saved ? 'Opgeslagen ✓' : 'Notitie opslaan'}
         </button>

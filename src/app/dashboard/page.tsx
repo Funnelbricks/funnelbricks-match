@@ -4,8 +4,9 @@ import Link from 'next/link'
 import { useState } from 'react'
 import ApplicantSheet from '@/components/ApplicantSheet'
 import DashboardShell from '@/components/DashboardShell'
+import Wave, { Dial } from '@/components/Wave'
 import { useCompany, type Applicant } from '@/lib/company'
-import { STAGES, ago, initials } from '@/lib/types'
+import { STAGES, ago, greeting, initials } from '@/lib/types'
 
 const color = (score: number) => (score >= 90 ? ['bg-green-500', 'text-green-600'] : score >= 70 ? ['bg-purple-500', 'text-purple-600'] : ['bg-gray-400', 'text-gray-500'])
 const STAGE_LABEL: Record<string, string> = Object.fromEntries(STAGES)
@@ -55,12 +56,12 @@ export default function DashboardPage() {
       error={error}
       actions={
         <>
-          <select value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Periode" className="border rounded-lg px-3 py-2 text-sm bg-white">
+          <select value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Periode" className="border rounded-full px-3 py-2 text-sm bg-white">
             <option value={30}>Laatste 30 dagen</option>
             <option value={7}>Laatste 7 dagen</option>
             <option value={90}>Laatste 90 dagen</option>
           </select>
-          <Link href="/dashboard/vacancies/new" className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-700">+ Vacature</Link>
+          <Link href="/dashboard/vacancies/new" className="bg-black text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-purple-700">+ Vacature</Link>
         </>
       }
     >
@@ -68,9 +69,17 @@ export default function DashboardPage() {
         <p className="text-gray-500">Laden...</p>
       ) : (
         <>
+          <Wave
+            className="mb-4"
+            top={<div className="pt-6"><Dial value={stats[0].value} label={`kandidaten in ${days} dagen`} size="w-36 h-36" /></div>}
+          >
+            <p className="text-center text-xl font-medium">{greeting()}, {data.company.name}</p>
+            <p className="text-center text-sm text-white/85">{unanswered.length ? `${unanswered.length} matches wachten op je eerste bericht` : 'Alle matches zijn beantwoord'}</p>
+          </Wave>
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             {stats.map(s => (
-              <Link key={s.label} href="/dashboard/candidates" className="bg-white rounded-xl p-4 border hover:shadow-sm">
+              <Link key={s.label} href="/dashboard/candidates" className="card p-4 hover:shadow-sm">
                 <p className="text-gray-500 text-sm">{s.label}</p>
                 <div className="flex items-end justify-between mt-1">
                   <p className="text-2xl font-bold">{s.value}</p>
@@ -81,7 +90,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <div className="xl:col-span-2 bg-white rounded-xl border">
+            <div className="xl:col-span-2 card">
               <div className="p-4 border-b flex flex-wrap gap-3 justify-between items-center">
                 <div className="flex items-center gap-3">
                   <h3 className="font-semibold">Top Kandidaten</h3>
@@ -116,7 +125,7 @@ export default function DashboardPage() {
               {shown.length > 6 && <Link href="/dashboard/candidates" className="block text-center text-sm text-purple-600 py-3 border-t">Bekijk alle {shown.length} kandidaten →</Link>}
             </div>
 
-            <div className="bg-white rounded-xl border p-4 space-y-3 self-start">
+            <div className="card p-4 space-y-3 self-start">
               <h3 className="font-semibold"><span className="text-purple-600">✨</span> AI Inzichten</h3>
               <div className="bg-purple-50 rounded-lg p-4">
                 <p className="font-medium text-purple-900">{strong.length} {strong.length === 1 ? 'kandidaat matcht' : 'kandidaten matchen'} 90%+</p>
@@ -130,11 +139,11 @@ export default function DashboardPage() {
                   <b>{unanswered.length}</b> matches zonder bericht. Start bij {unanswered[0].candidate.name} →
                 </button>
               )}
-              <Link href="/dashboard/ideal-candidates" className="block text-center text-sm text-purple-600 border border-purple-200 rounded-lg py-2 hover:bg-purple-50">Ideale kandidaten instellen →</Link>
+              <Link href="/dashboard/ideal-candidates" className="block text-center text-sm text-purple-600 border border-purple-200 rounded-full py-2 hover:bg-purple-50">Ideale kandidaten instellen →</Link>
             </div>
           </div>
 
-          <div className="mt-6 bg-white rounded-xl border">
+          <div className="mt-6 card">
             <div className="p-4 border-b"><h3 className="font-semibold">Recente activiteit</h3></div>
             <div className="divide-y">
               {activity.length === 0 && <p className="p-4 text-sm text-gray-500">Nog niets gebeurd.</p>}

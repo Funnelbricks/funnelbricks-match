@@ -32,7 +32,7 @@ export default function SettingsPage() {
       </header>
 
       <div className="max-w-2xl mx-auto p-4 space-y-4">
-        <form onSubmit={changePassword} className="bg-white rounded-xl border p-6 space-y-3">
+        <form onSubmit={changePassword} className="card p-6 space-y-3">
           <p className="text-sm text-gray-500">{session?.email}</p>
           <input
             type="password"
@@ -44,11 +44,11 @@ export default function SettingsPage() {
             required
             className="w-full border border-gray-200 rounded-lg px-3 py-2"
           />
-          <button className="bg-black text-white px-4 py-2 rounded-lg text-sm font-medium">Wachtwoord wijzigen</button>
+          <button className="bg-black text-white px-4 py-2 rounded-full text-sm font-medium">Wachtwoord wijzigen</button>
           {status && <p className="text-sm text-gray-600" role="status">{status}</p>}
         </form>
 
-        <button onClick={logout} className="w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200">
+        <button onClick={logout} className="w-full bg-gray-100 text-gray-700 py-3 rounded-full font-medium hover:bg-gray-200">
           Uitloggen
         </button>
       </div>

@@ -1,14 +1,46 @@
 @import "tailwindcss";
 
+/* Recallo look: cream canvas, coral + lavender, black pills. The palette is remapped so existing classes follow. */
+@theme inline {
+  --font-sans: var(--font-geist), Arial, sans-serif;
+  --color-gray-50: #f2f1ec;
+  --color-gray-100: #ebe9e3;
+  --color-gray-200: #e3e1da;
+  --color-green-50: #fef3f1;
+  --color-green-100: #fde4df;
+  --color-green-400: #f5927f;
+  --color-green-500: #ee5a45;
+  --color-green-600: #d9432f;
+  --color-green-700: #b23524;
+  --color-green-800: #8c2a1d;
+  --color-emerald-500: #ee5440;
+  --color-emerald-600: #d9432f;
+  --color-purple-50: #f1eefc;
+  --color-purple-100: #e6e1fa;
+  --color-purple-200: #d3caf5;
+  --color-purple-500: #9b86e3;
+  --color-purple-600: #6f55cf;
+  --color-purple-700: #5a43ae;
+  --color-purple-900: #35286b;
+}
+
 :root {
   color-scheme: only light;
 }
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
+@utility card {
+  background: #fff;
+  border-radius: 1.5rem;
+  box-shadow: 0 1px 2px rgb(20 18 12 / 0.04), 0 10px 30px -18px rgb(20 18 12 / 0.18);
 }
 
-/* Tailwind 4 draws plain `border` in the text colour (black) */
+/* Dotted dial around the big numbers */
+@utility dial {
+  border-radius: 9999px;
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.55) 0 1deg, transparent 1deg 4deg);
+  mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+}
+
 @layer base {
   *,
   ::before,

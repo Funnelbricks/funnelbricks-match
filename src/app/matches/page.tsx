@@ -66,8 +66,8 @@ export default function MatchesPage() {
   const filtered = filter === 'unread' ? all.filter(m => m.unread > 0) : all
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20 max-w-2xl mx-auto">
-      <header className="bg-white border-b sticky top-0 z-10">
+    <div className="min-h-screen bg-gray-50 pb-28 max-w-2xl mx-auto">
+      <header className="bg-gray-50 sticky top-0 z-10">
         <div className="p-4">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-2xl font-bold">Matches</h1>
@@ -83,7 +83,7 @@ export default function MatchesPage() {
                 key={f}
                 onClick={() => setFilter(f)}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition ${
-                  filter === f ? 'bg-black text-white' : 'bg-gray-100 text-gray-600'
+                  filter === f ? 'bg-black text-white' : 'bg-white text-gray-600'
                 }`}
               >
                 {f === 'all' ? `Alles (${all.length})` : `Ongelezen (${totalUnread})`}
@@ -93,16 +93,16 @@ export default function MatchesPage() {
         </div>
       </header>
 
-      <div className="divide-y">
+      <div className="px-4 space-y-3">
         {filtered.map(match => (
-          <Link key={match.id} href={`/chat?id=${match.id}`} className="flex items-center gap-4 p-4 bg-white hover:bg-gray-50 active:bg-gray-100 transition">
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center text-white text-xl font-bold">
+          <Link key={match.id} href={`/chat?id=${match.id}`} className="card flex items-center gap-4 p-4 active:scale-[0.99] transition">
+            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#f6a08f] to-[#8f78e0] flex items-center justify-center text-white text-xl font-bold">
               {match.name[0]}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <h3 className="font-semibold truncate">{match.name}</h3>
-                <span className="text-green-600 text-sm font-medium">{match.score}%</span>
+                <span className="ml-auto bg-green-100 text-green-700 rounded-full px-2.5 py-1 text-sm font-medium">{match.score}%</span>
               </div>
               <p className="text-sm text-gray-500 truncate">{match.role}</p>
               {match.lastMessage && (

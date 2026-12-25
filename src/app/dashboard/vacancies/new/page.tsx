@@ -92,7 +92,7 @@ function VacancyForm() {
           <h1 className="text-2xl font-bold">{id ? 'Vacature bewerken' : 'Nieuwe vacature'}</h1>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="card p-6 space-y-5">
           {/* Title */}
           <div>
             <label className="block text-sm font-medium mb-1">Functietitel</label>
@@ -219,7 +219,7 @@ function VacancyForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-purple-600 text-white py-3 rounded-lg font-medium disabled:opacity-50"
+            className="w-full bg-black text-white py-3 rounded-full font-medium disabled:opacity-50"
           >
             {loading ? 'Bezig...' : id ? 'Wijzigingen opslaan' : 'Vacature plaatsen'}
           </button>

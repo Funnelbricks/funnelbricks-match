@@ -73,7 +73,7 @@ export default function IdealCandidatesPage() {
           </div>
           <button
             onClick={() => setShowForm(true)}
-            className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-700"
+            className="bg-black text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-purple-700"
           >
             + Toevoegen
           </button>
@@ -103,7 +103,7 @@ export default function IdealCandidatesPage() {
         {/* Candidates list */}
         <div className="space-y-3">
           {candidates.map((candidate) => (
-            <div key={candidate.id} className="bg-white rounded-xl border p-4">
+            <div key={candidate.id} className="card p-4">
               <div className="flex justify-between items-start">
                 <div>
                   <h3 className="font-medium">{candidate.name}</h3>
@@ -192,7 +192,7 @@ export default function IdealCandidatesPage() {
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 bg-purple-600 text-white rounded-lg py-2 text-sm font-medium"
+                    className="flex-1 bg-black text-white rounded-full py-2 text-sm font-medium"
                   >
                     Toevoegen
                   </button>
