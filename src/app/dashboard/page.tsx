@@ -83,7 +83,7 @@ export default function DashboardPage() {
                 <p className="text-gray-500 text-sm">{s.label}</p>
                 <div className="flex items-end justify-between mt-1">
                   <p className="text-2xl font-bold">{s.value}</p>
-                  <span className={`text-sm ${s.change < 0 ? 'text-red-500' : 'text-green-600'}`} title="t.o.v. vorige periode">{s.change > 0 ? '+' : ''}{s.change}</span>
+                  <span className={`text-sm ${s.change < 0 ? 'text-red-600' : 'text-teal-700'}`} title="t.o.v. vorige periode">{s.change > 0 ? '+' : ''}{s.change}</span>
                 </div>
               </Link>
             ))}

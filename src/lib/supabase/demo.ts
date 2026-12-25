@@ -3,7 +3,7 @@
 // Covers only the calls this app makes; delete once demo mode is no longer wanted.
 type Row = Record<string, any>
 
-const KEY = 'fb-demo-v2'
+const KEY = 'fb-demo-v3'
 const ROLE = 'fb-demo-role'
 const now = () => new Date().toISOString()
 const uid = () => Math.random().toString(36).slice(2)
@@ -70,11 +70,16 @@ function seed(): Record<string, Row[]> {
     swipes: [
       ...people.map((p, i) => ({ id: `s${i}`, candidate_id: `k${i + 1}`, vacancy_id: p[4], direction: 'right', created_at: ago(p[6]) })),
       ...Array.from({ length: 40 }, (_, i) => ({ id: `n${i}`, candidate_id: `o${i}`, vacancy_id: `v${(i % 4) + 1}`, direction: 'left', created_at: ago(i) })),
+      { id: 'me0', candidate_id: 'k0', vacancy_id: 'v10', direction: 'right', created_at: ago(1) },
       { id: 'me1', candidate_id: 'k0', vacancy_id: 'v9', direction: 'left', created_at: ago(1) },
       { id: 'me2', candidate_id: 'k0', vacancy_id: 'v3', direction: 'left', created_at: ago(2) },
     ],
-    matches: people.map((p, i) => ({ id: `x${i + 1}`, candidate_id: `k${i + 1}`, vacancy_id: p[4], status: p[5], matched_at: ago(p[6]) })),
+    matches: [
+      { id: 'x0', candidate_id: 'k0', vacancy_id: 'v10', status: 'matched', matched_at: ago(1) },
+      ...people.map((p, i) => ({ id: `x${i + 1}`, candidate_id: `k${i + 1}`, vacancy_id: p[4], status: p[5], matched_at: ago(p[6]) })),
+    ],
     messages: [
+      message('b0', 'x0', 'u-designlab', 'Hoi Lisa, leuk dat je interesse hebt! Zullen we deze week bellen?', 0.3, false),
       message('b1', 'x1', 'u1', 'Hoi! Ik hoor graag meer over de rol.', 0.1, false),
       message('b2', 'x3', 'demo-company', 'Hoi Tom, heb je donderdag tijd voor een kennismaking?', 2),
       message('b3', 'x3', 'u3', 'Ja, na 14:00 schikt goed.', 1.8, false),

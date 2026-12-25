@@ -83,11 +83,11 @@ export default function ProfilePage() {
         <div className="card overflow-hidden">
           <div className="h-24 bg-gradient-to-br from-[#f6a08f] via-[#ef5a46] to-[#8f78e0]" />
           <div className="px-6 pb-6">
-            <div className="flex items-end gap-4 -mt-10">
+            <div className="flex items-start gap-4 -mt-10">
               <div className="w-20 h-20 shrink-0 rounded-full bg-white border-4 border-white shadow-lg flex items-center justify-center text-2xl font-bold text-gray-600">
                 {initials(profile.name)}
               </div>
-              <div className="pb-2">
+              <div className="pt-12">
                 <h2 className="text-xl font-bold">{profile.name}</h2>
                 <p className="text-gray-500">{LEVEL_LABEL[profile.experience_level]}{profile.location ? ` · ${profile.location}` : ''}</p>
               </div>
