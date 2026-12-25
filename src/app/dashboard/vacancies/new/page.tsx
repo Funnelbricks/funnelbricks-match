@@ -1,15 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { Suspense, useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useSession } from '@/lib/session'
-import { CONTRACT_LABEL, splitSkills, type VacancyRow } from '@/lib/types'
+import { CONTRACT_LABEL, splitSkills } from '@/lib/types'
 
-function VacancyForm() {
+export default function NewVacancyPage() {
   const router = useRouter()
-  const id = useSearchParams().get('id')
   const session = useSession('company')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -25,31 +24,6 @@ function VacancyForm() {
     skills: '',
     mustHave: '',
   })
-
-  useEffect(() => {
-    if (!id || !session?.companyId) return
-    createClient()
-      .from('vacancies')
-      .select('*')
-      .eq('id', id)
-      .eq('company_id', session.companyId)
-      .single()
-      .then(({ data: v, error }: { data: (VacancyRow & { contract_type?: string }) | null; error: { message: string } | null }) => {
-        if (!v) return setError(error?.message ?? 'Vacature niet gevonden')
-        setForm({
-          title: v.title,
-          description: v.description ?? '',
-          location: v.location ?? '',
-          remote: v.remote_type,
-          salaryMin: String(v.salary_min ?? ''),
-          salaryMax: String(v.salary_max ?? ''),
-          experience: v.experience_level,
-          contract: v.contract_type ?? 'vast',
-          skills: (v.skills ?? []).join(', '),
-          mustHave: (v.must_have_skills ?? []).join(', '),
-        })
-      })
-  }, [id, session])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -71,10 +45,7 @@ function VacancyForm() {
       skills: [...new Set([...splitSkills(form.skills), ...mustHave])],
       must_have_skills: mustHave,
     }
-    const table = createClient().from('vacancies')
-    const { error } = id
-      ? await table.update(fields).eq('id', id)
-      : await table.insert({ ...fields, company_id: session.companyId, created_by: session.userId })
+    const { error } = await createClient().from('vacancies').insert({ ...fields, company_id: session.companyId, created_by: session.userId })
 
     if (error) {
       setError(error.message)
@@ -89,7 +60,7 @@ function VacancyForm() {
       <div className="max-w-2xl mx-auto p-6">
         <div className="flex items-center gap-4 mb-6">
           <Link href="/dashboard/vacancies" className="text-2xl" aria-label="Terug">←</Link>
-          <h1 className="text-2xl font-bold">{id ? 'Vacature bewerken' : 'Nieuwe vacature'}</h1>
+          <h1 className="text-2xl font-bold">Nieuwe vacature</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="card p-6 space-y-5">
@@ -221,18 +192,10 @@ function VacancyForm() {
             disabled={loading}
             className="w-full bg-black text-white py-3 rounded-full font-medium disabled:opacity-50"
           >
-            {loading ? 'Bezig...' : id ? 'Wijzigingen opslaan' : 'Vacature plaatsen'}
+            {loading ? 'Bezig...' : 'Vacature plaatsen'}
           </button>
         </form>
       </div>
     </main>
-  )
-}
-
-export default function NewVacancyPage() {
-  return (
-    <Suspense>
-      <VacancyForm />
-    </Suspense>
   )
 }

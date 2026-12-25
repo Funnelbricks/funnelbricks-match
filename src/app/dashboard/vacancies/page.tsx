@@ -113,7 +113,7 @@ export default function VacanciesPage() {
               const r = reviews.get(v.id)!
               const [label, dot] = STATUS[v.status] ?? STATUS.draft
               return (
-                <article key={v.id} className="rise card overflow-hidden flex flex-col transition-transform hover:-translate-y-1" style={delay(index)}>
+                <article key={v.id} className="rise card relative overflow-hidden flex flex-col cursor-pointer transition-transform hover:-translate-y-1" style={delay(index)}>
                   <div className="relative h-28">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={photo(v.id)} alt="" className="absolute inset-0 w-full h-full object-cover" />
@@ -158,11 +158,11 @@ export default function VacanciesPage() {
                       ))}
                     </div>
 
-                    <div className="flex items-center gap-2 border-t pt-3">
+                    <div className="relative z-10 flex flex-wrap items-center gap-2 border-t pt-3">
                       <button onClick={() => setOptimize([v.id])} disabled={!r.suggestions.length} className="flex items-center gap-1.5 rounded-full bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
                         <Icon name="spark" className="w-3.5 h-3.5" fill /> Verbeter
                       </button>
-                      <Link href={`/dashboard/vacancies/new?id=${v.id}`} className="rounded-full bg-gray-100 px-4 py-2 text-sm font-medium">Bewerken</Link>
+                      <Link href={`/dashboard/vacancies/view?id=${v.id}`} className="rounded-full bg-gray-100 px-4 py-2 text-sm font-medium">Openen</Link>
                       <button onClick={() => update('vacancies', v.id, { status: v.status === 'active' ? 'paused' : 'active' })} className="rounded-full px-3 py-2 text-sm text-gray-600">
                         {v.status === 'active' ? 'Pauzeren' : 'Activeren'}
                       </button>
@@ -170,6 +170,8 @@ export default function VacanciesPage() {
                     </div>
                     <p className="text-[11px] text-gray-400">Geplaatst {ago(v.created_at)} geleden</p>
                   </div>
+                  {/* stretched over the card; the action row sits above it */}
+                  <Link href={`/dashboard/vacancies/view?id=${v.id}`} aria-label={`${v.title} openen`} className="absolute inset-0" tabIndex={-1} />
                 </article>
               )
             })}
