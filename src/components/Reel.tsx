@@ -36,7 +36,7 @@ export default function Reel({ media, paused, canTap }: { media: string[]; pause
         <>
           <button type="button" aria-label="Vorige foto of video" onClick={() => canTap() && go(-1)} className="absolute inset-y-0 left-0 w-1/3 !rounded-none" />
           <button type="button" aria-label="Volgende foto of video" onClick={() => canTap() && go(1)} className="absolute inset-y-0 right-0 w-2/3 !rounded-none" />
-          <div className="absolute inset-x-3 top-2 flex gap-1" aria-hidden>
+          <div className="absolute inset-x-3 top-6 flex gap-1" aria-hidden>
             {media.map((item, i) => (
               <span key={item + i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35">
                 {i < at && <span className="block h-full w-full bg-white" />}
