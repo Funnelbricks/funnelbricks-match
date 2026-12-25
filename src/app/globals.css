@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* Funnelbricks: orange accent, Manrope, light only */
+@theme inline {
+  --font-sans: var(--font-manrope), Arial, sans-serif;
+  --color-green-50: var(--color-orange-50);
+  --color-green-100: var(--color-orange-100);
+  --color-green-200: var(--color-orange-200);
+  --color-green-400: var(--color-orange-400);
+  --color-green-500: var(--color-orange-500);
+  --color-green-600: var(--color-orange-600);
+  --color-green-700: var(--color-orange-700);
+  --color-green-900: var(--color-orange-900);
+  --color-emerald-50: var(--color-orange-50);
+  --color-emerald-100: var(--color-orange-100);
+  --color-emerald-200: var(--color-orange-200);
+  --color-emerald-400: var(--color-orange-400);
+  --color-emerald-500: var(--color-orange-500);
+  --color-emerald-600: var(--color-orange-600);
+  --color-emerald-700: var(--color-orange-700);
+  --color-emerald-900: var(--color-orange-900);
+  --color-purple-50: var(--color-orange-50);
+  --color-purple-100: var(--color-orange-100);
+  --color-purple-200: var(--color-orange-200);
+  --color-purple-400: var(--color-orange-400);
+  --color-purple-500: var(--color-orange-500);
+  --color-purple-600: var(--color-orange-600);
+  --color-purple-700: var(--color-orange-700);
+  --color-purple-900: var(--color-orange-900);
+  --color-orange-500: #ff6700;
+}
+
+:root {
+  color-scheme: only light;
+}

@@ -1,0 +1,66 @@
+// Runs all migrations in an in-memory Postgres and walks the app flow under RLS.
+// npm test
+import { PGlite } from '@electric-sql/pglite'
+import { vector } from '@electric-sql/pglite-pgvector'
+import { uuid_ossp } from '@electric-sql/pglite/contrib/uuid_ossp'
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+
+const db = new PGlite({ extensions: { vector, uuid_ossp } })
+
+// The bits Supabase provides
+await db.exec(`
+  CREATE SCHEMA auth;
+  CREATE TABLE auth.users (id uuid PRIMARY KEY, email text);
+  CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('app.uid', true), '')::uuid $$;
+  CREATE ROLE anon; CREATE ROLE authenticated;
+  CREATE PUBLICATION supabase_realtime;
+  GRANT USAGE ON SCHEMA public, auth TO anon, authenticated;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
+`)
+const dir = new URL('../migrations/', import.meta.url)
+for (const f of readdirSync(dir).sort()) await db.exec(readFileSync(new URL(f, dir), 'utf8'))
+
+const [boss, anna, eve] = [1, 2, 3].map(n => `00000000-0000-0000-0000-00000000000${n}`)
+for (const id of [boss, anna, eve]) await db.query('INSERT INTO auth.users VALUES ($1, $2)', [id, `${id}@x.nl`])
+
+async function as(uid, sql, params = []) {
+  await db.exec(`SET app.uid = '${uid}'; SET ROLE authenticated`)
+  try {
+    return (await db.query(sql, params)).rows
+  } finally {
+    await db.exec('RESET ROLE')
+  }
+}
+
+const [co] = await as(boss, `INSERT INTO companies (name, created_by) VALUES ('Acme', $1) RETURNING id`, [boss])
+await as(boss, `INSERT INTO company_members (company_id, user_id, role) VALUES ($1, $2, 'company_admin')`, [co.id, boss])
+await as(boss, `UPDATE users SET role = 'company_admin', onboarding_completed = true WHERE id = $1`, [boss])
+const [vac] = await as(boss, `INSERT INTO vacancies (company_id, title, skills, created_by) VALUES ($1, 'Dev', '{React}', $2) RETURNING id`, [co.id, boss])
+await as(boss, `INSERT INTO ideal_candidates (company_id, name) VALUES ($1, 'Ideaal')`, [co.id])
+
+const [cand] = await as(anna, `INSERT INTO candidates (user_id, name) VALUES ($1, 'Anna') RETURNING id`, [anna])
+assert.equal((await as(anna, `SELECT * FROM vacancies`)).length, 1)
+assert.equal((await as(boss, `SELECT * FROM candidates`)).length, 0, 'company sees nobody before a match')
+await as(anna, `INSERT INTO swipes (candidate_id, vacancy_id, direction) VALUES ($1, $2, 'right')`, [cand.id, vac.id])
+
+const [match] = await as(anna, `SELECT id FROM matches`)
+assert.ok(match, 'right swipe creates a match')
+assert.equal((await as(boss, `SELECT * FROM candidates`)).length, 1)
+await as(anna, `INSERT INTO messages (match_id, sender_id, content) VALUES ($1, $2, 'hoi')`, [match.id, anna])
+assert.equal((await as(boss, `SELECT * FROM messages`)).length, 1)
+assert.equal((await as(boss, `SELECT * FROM notifications`)).length, 2)
+await as(boss, `SELECT mark_messages_as_read($1)`, [match.id])
+assert.equal((await as(anna, `SELECT read FROM messages`))[0].read, true)
+await as(boss, `UPDATE matches SET status = 'hired' WHERE id = $1`, [match.id])
+assert.equal((await as(anna, `SELECT status FROM matches`))[0].status, 'hired')
+
+// An outsider gets nothing
+for (const t of ['matches', 'messages', 'candidates', 'company_members', 'swipes', 'ideal_candidates', 'chat_overview'])
+  assert.equal((await as(eve, `SELECT * FROM ${t}`)).length, 0, `eve reads ${t}`)
+await assert.rejects(as(eve, `INSERT INTO company_members (company_id, user_id, role) VALUES ($1, $2, 'company_admin')`, [co.id, eve]))
+await assert.rejects(as(eve, `INSERT INTO matches (candidate_id, vacancy_id) VALUES ($1, $2)`, [cand.id, vac.id]))
+await assert.rejects(as(eve, `INSERT INTO messages (match_id, sender_id, content) VALUES ($1, $2, 'spam')`, [match.id, eve]))
+await assert.rejects(as(eve, `UPDATE users SET role = 'admin' WHERE id = $1`, [eve]))
+
+console.log('RLS flow OK')

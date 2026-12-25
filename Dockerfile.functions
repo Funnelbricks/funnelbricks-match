@@ -1,0 +1,22 @@
+# Dockerfile for Supabase Edge Functions
+FROM denoland/deno:1.40.2
+
+WORKDIR /app
+
+# Cache dependencies
+COPY supabase/functions/ /app/functions/
+
+# Set permissions
+RUN chown -R deno:deno /app
+
+USER deno
+
+# Default port for Edge Functions
+EXPOSE 8000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:8000/health || exit 1
+
+# Start the function server
+CMD ["deno", "run", "--allow-net", "--allow-env", "--allow-read", "/app/functions/server.ts"]

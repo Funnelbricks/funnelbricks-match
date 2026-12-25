@@ -1,0 +1,39 @@
+# docker-compose.yml
+# Lokale ontwikkeling met Edge Functions
+
+version: '3.8'
+
+services:
+  # Edge Functions
+  functions:
+    build:
+      context: .
+      dockerfile: Dockerfile.functions
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+    env_file:
+      - .env.local
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Optioneel: lokale Supabase (als je niet de cloud gebruikt)
+  # supabase-db:
+  #   image: supabase/postgres:15.1.0.147
+  #   ports:
+  #     - "5432:5432"
+  #   environment:
+  #     POSTGRES_PASSWORD: postgres
+  #   volumes:
+  #     - supabase-db:/var/lib/postgresql/data
+
+volumes:
+  supabase-db:

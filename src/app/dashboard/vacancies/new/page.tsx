@@ -1,0 +1,192 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+import { useSession } from '@/lib/session'
+import { splitSkills } from '@/lib/types'
+
+export default function NewVacancyPage() {
+  const router = useRouter()
+  const session = useSession('company')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [form, setForm] = useState({
+    title: '',
+    description: '',
+    location: '',
+    remote: 'hybrid',
+    salaryMin: '',
+    salaryMax: '',
+    experience: 'medior',
+    skills: '',
+    mustHave: '',
+  })
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!session) return
+    setLoading(true)
+    setError('')
+
+    const mustHave = splitSkills(form.mustHave)
+    const { error } = await createClient().from('vacancies').insert({
+      company_id: session.companyId,
+      created_by: session.userId,
+      title: form.title,
+      description: form.description,
+      location: form.location || null,
+      remote_type: form.remote,
+      salary_min: form.salaryMin ? Number(form.salaryMin) : null,
+      salary_max: form.salaryMax ? Number(form.salaryMax) : null,
+      experience_level: form.experience,
+      // must-haves only count when they are also in the skills list
+      skills: [...new Set([...splitSkills(form.skills), ...mustHave])],
+      must_have_skills: mustHave,
+    })
+
+    if (error) {
+      setError(error.message)
+      setLoading(false)
+      return
+    }
+    router.push('/dashboard')
+  }
+
+  return (
+    <main className="min-h-screen bg-gray-50">
+      <div className="max-w-2xl mx-auto p-6">
+        <div className="flex items-center gap-4 mb-6">
+          <a href="/dashboard" className="text-2xl">←</a>
+          <h1 className="text-2xl font-bold">Nieuwe vacature</h1>
+        </div>
+
+        <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm p-6 space-y-5">
+          {/* Title */}
+          <div>
+            <label className="block text-sm font-medium mb-1">Functietitel</label>
+            <input
+              type="text"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="w-full border border-gray-200 rounded-lg px-4 py-2"
+              placeholder="bijv. Senior Frontend Developer"
+              required
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-sm font-medium mb-1">Beschrijving</label>
+            <textarea
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              className="w-full border border-gray-200 rounded-lg px-4 py-2 h-32"
+              placeholder="Wat houdt de functie in?"
+              required
+            />
+          </div>
+
+          {/* Location + Remote */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">Locatie</label>
+              <input
+                type="text"
+                value={form.location}
+                onChange={(e) => setForm({ ...form, location: e.target.value })}
+                className="w-full border border-gray-200 rounded-lg px-4 py-2"
+                placeholder="Amsterdam"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Werkwijze</label>
+              <select
+                value={form.remote}
+                onChange={(e) => setForm({ ...form, remote: e.target.value })}
+                className="w-full border border-gray-200 rounded-lg px-4 py-2"
+              >
+                <option value="remote">Remote</option>
+                <option value="hybrid">Hybrid</option>
+                <option value="onsite">Op kantoor</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Salary */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">Salaris min</label>
+              <input
+                type="number"
+                value={form.salaryMin}
+                onChange={(e) => setForm({ ...form, salaryMin: e.target.value })}
+                className="w-full border border-gray-200 rounded-lg px-4 py-2"
+                placeholder="3500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Salaris max</label>
+              <input
+                type="number"
+                value={form.salaryMax}
+                onChange={(e) => setForm({ ...form, salaryMax: e.target.value })}
+                className="w-full border border-gray-200 rounded-lg px-4 py-2"
+                placeholder="5000"
+              />
+            </div>
+          </div>
+
+          {/* Experience */}
+          <div>
+            <label className="block text-sm font-medium mb-1">Ervaringsniveau</label>
+            <select
+              value={form.experience}
+              onChange={(e) => setForm({ ...form, experience: e.target.value })}
+              className="w-full border border-gray-200 rounded-lg px-4 py-2"
+            >
+              <option value="junior">Junior</option>
+              <option value="medior">Medior</option>
+              <option value="senior">Senior</option>
+            </select>
+          </div>
+
+          {/* Skills */}
+          <div>
+            <label className="block text-sm font-medium mb-1">Skills (komma gescheiden)</label>
+            <input
+              type="text"
+              value={form.skills}
+              onChange={(e) => setForm({ ...form, skills: e.target.value })}
+              className="w-full border border-gray-200 rounded-lg px-4 py-2"
+              placeholder="React, TypeScript, Next.js"
+            />
+          </div>
+
+          {/* Must have */}
+          <div>
+            <label className="block text-sm font-medium mb-1">Must-have skills</label>
+            <input
+              type="text"
+              value={form.mustHave}
+              onChange={(e) => setForm({ ...form, mustHave: e.target.value })}
+              className="w-full border border-gray-200 rounded-lg px-4 py-2"
+              placeholder="React, TypeScript"
+            />
+          </div>
+
+          {error && <p className="text-red-500 text-sm">{error}</p>}
+
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-black text-white py-3 rounded-lg font-medium disabled:opacity-50"
+          >
+            {loading ? 'Bezig...' : 'Vacature plaatsen'}
+          </button>
+        </form>
+      </div>
+    </main>
+  )
+}
