@@ -72,6 +72,11 @@
   }
 }
 
+.embedded,
+.embedded * {
+  scrollbar-width: none;
+}
+
 @layer base {
   *,
   ::before,

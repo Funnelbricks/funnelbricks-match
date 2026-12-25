@@ -20,7 +20,7 @@ export function Dial({ value, label, size = 'w-44 h-44' }: { value: React.ReactN
     <div className={`relative mx-auto ${size} flex flex-col items-center justify-center`}>
       <div className="dial absolute inset-0" aria-hidden />
       <span className="text-5xl font-medium tracking-tight"><CountUp value={value} /></span>
-      <span className="text-xs text-white/85 mt-1">{label}</span>
+      <span className="text-xs text-white/85 mt-1 max-w-[70%] text-center leading-tight">{label}</span>
     </div>
   )
 }

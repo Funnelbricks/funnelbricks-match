@@ -17,6 +17,8 @@ export default function PhoneFrame({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     const embedded = window.self !== window.top
+    // Phones have no scrollbars
+    document.documentElement.classList.toggle('embedded', embedded)
     const company = path.startsWith('/dashboard')
     if (company) sessionStorage.setItem('company', '1')
     else if (!SHARED.some(p => path.startsWith(p))) sessionStorage.removeItem('company')
