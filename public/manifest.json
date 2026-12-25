@@ -1,6 +1,6 @@
 {
-  "name": "JobMatch",
-  "short_name": "JobMatch",
+  "name": "Workstr",
+  "short_name": "Workstr",
   "description": "Swipe. Match. Word aangenomen.",
   "start_url": ".",
   "display": "standalone",
