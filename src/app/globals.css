@@ -180,3 +180,22 @@ select {
     border-color: var(--color-gray-200);
   }
 }
+
+/* ponytail: dark mode by inverting the light theme; hand-made dark colors if a screen looks off. Photos are inverted back. */
+html.dark {
+  filter: invert(0.92) hue-rotate(180deg);
+  background: #fff;
+}
+html.dark :is(img, video, iframe) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html.still *,
+html.still ::before,
+html.still ::after {
+  animation: none !important;
+  transition: none !important;
+}
+html.still .splash-out {
+  display: none;
+}

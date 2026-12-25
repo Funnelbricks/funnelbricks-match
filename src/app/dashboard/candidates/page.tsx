@@ -9,6 +9,7 @@ import { ActiveFilters, SearchField, Segmented } from '@/components/Filters'
 import Icon from '@/components/Icon'
 import { useCompany, type Applicant } from '@/lib/company'
 import { STAGES, STAGE_DOT, ago } from '@/lib/types'
+import { usePrefs } from '@/lib/use-prefs'
 
 const delay = (step: number) => ({ '--step': step }) as React.CSSProperties
 const href = (a: Applicant) => `/dashboard/candidates/view?id=${a.id}`
@@ -20,8 +21,12 @@ export default function CandidatesPage() {
   const [q, setQ] = useState('')
   const [vacancy, setVacancy] = useState('')
   const [minimum, setMinimum] = useState(0)
-  const [sort, setSort] = useState('score')
-  const [view, setView] = useState<'board' | 'list'>('board')
+  const prefs = usePrefs()
+  // null = follow the saved preference
+  const [sortChoice, setSort] = useState<string | null>(null)
+  const [viewChoice, setView] = useState<'board' | 'list' | null>(null)
+  const sort = sortChoice ?? prefs.candidatesSort
+  const view = viewChoice ?? prefs.candidatesView
 
   const all = data?.applicants ?? []
   const shown = all

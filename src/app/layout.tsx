@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
+import Appearance from "@/components/Appearance";
 import BottomNav from "@/components/BottomNav";
 import DemoBanner from "@/components/DemoBanner";
 import PhoneFrame from "@/components/PhoneFrame";
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="nl" className={geist.variable}>
       <body className="bg-gray-50 text-gray-900 antialiased">
+        <Appearance />
         <PhoneFrame>
         {DEMO && <DemoBanner />}
         {children}

@@ -1,6 +1,9 @@
 // No imports: the node test loads this file directly.
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString()
 
+export const defaultReplies = (company: boolean) =>
+  company ? ['Hoi! Leuk je profiel te zien.', 'Heb je deze week tijd om te bellen?'] : ['Hoi! Ik ben erg geïnteresseerd.', 'Kun je meer vertellen over het team?']
+
 /** WhatsApp-style day label: Vandaag, Gisteren, weekday within a week, otherwise the date. */
 export function dayLabel(iso: string, now = new Date()) {
   const date = new Date(iso)

@@ -8,11 +8,13 @@ import { TONES, followUp, slots, type Tone } from '@/lib/followup'
 import { useSession } from '@/lib/session'
 import { createClient } from '@/lib/supabase/client'
 import { salaryText, type CandidateRow, type VacancyRow } from '@/lib/types'
+import { usePrefs } from '@/lib/use-prefs'
 
 const ROUND = 'w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center'
 const delay = (step: number) => ({ '--step': step }) as React.CSSProperties
 
 function FollowUpScreen() {
+  const { callTimes } = usePrefs()
   const router = useRouter()
   const id = useSearchParams().get('id') ?? ''
   const session = useSession('candidate')
@@ -54,7 +56,7 @@ function FollowUpScreen() {
   const facts = [
     [data.job.title, `Ik heb interesse in de rol ${data.job.title}.`],
     [salaryText(data.job.salary_min, data.job.salary_max), `Het salaris van ${salaryText(data.job.salary_min, data.job.salary_max)} past bij wat ik zoek.`],
-    [slots()[0].split(' om ')[0].split(' ').slice(0, 2).join(' '), `Ik kan ${slots()[0]}.`],
+    [slots(callTimes)[0].split(' om ')[0].split(' ').slice(0, 2).join(' '), `Ik kan ${slots(callTimes)[0]}.`],
   ]
 
   async function send() {

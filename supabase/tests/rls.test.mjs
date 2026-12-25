@@ -143,6 +143,12 @@ assert.equal(dayLabel('2026-12-24T23:00:00', noon), 'Gisteren')
 assert.equal(dayLabel('2026-12-21T10:00:00', noon), 'maandag')
 assert.match(listTime('2026-12-25T09:05:00', noon), /09:05/)
 
+const { parsePrefs, DEFAULTS } = await import('../../src/lib/prefs.ts')
+assert.deepEqual(parsePrefs('not json'), DEFAULTS)
+assert.equal(parsePrefs('{"theme":"dark","enterSends":"no"}').theme, 'dark')
+assert.equal(parsePrefs('{"enterSends":"no"}').enterSends, true)
+assert.deepEqual(parsePrefs('{"callTimes":[]}').callTimes, DEFAULTS.callTimes)
+
 // An outsider gets nothing
 for (const t of ['matches', 'messages', 'candidates', 'company_members', 'swipes', 'ideal_candidates', 'saved_vacancies', 'match_notes', 'chat_overview'])
   assert.equal((await as(eve, `SELECT * FROM ${t}`)).length, 0, `eve reads ${t}`)

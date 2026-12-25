@@ -33,13 +33,13 @@ export function followUp({ me, company, title, skills }: FollowUp, tone: Tone, v
 }
 
 /** The next few working days, one time slot each, for proposing a call. */
-export function slots(now = new Date(), count = 3) {
+export function slots(times = ['10:00', '14:00', '16:00'], now = new Date(), count = 3) {
   const out: string[] = []
   const day = new Date(now)
   while (out.length < count) {
     day.setDate(day.getDate() + 1)
     if (day.getDay() === 0 || day.getDay() === 6) continue
-    out.push(`${day.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })} om ${['10:00', '14:00', '16:00'][out.length % 3]}`)
+    out.push(`${day.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })} om ${times[out.length % times.length]}`)
   }
   return out
 }

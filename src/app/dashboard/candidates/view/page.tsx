@@ -13,6 +13,7 @@ import { openCv } from '@/lib/cv'
 import { slots } from '@/lib/followup'
 import { createClient } from '@/lib/supabase/client'
 import { LEVEL_LABEL, REMOTE_LABEL, STAGES, STAGE_DOT, ago, salaryText } from '@/lib/types'
+import { usePrefs } from '@/lib/use-prefs'
 
 const web = (url: string | null) => /^https?:\/\//.test(url ?? '')
 
@@ -26,6 +27,7 @@ interface Props {
 
 function Detail({ a, userId, onStage, onNote, onSent }: Props) {
   const c = a.candidate
+  const { callTimes } = usePrefs()
   const [note, setNote] = useState(a.note)
   const [saved, setSaved] = useState(false)
   const [sent, setSent] = useState('')
@@ -126,7 +128,7 @@ function Detail({ a, userId, onStage, onNote, onSent }: Props) {
             <h3 className="font-semibold">Gesprek voorstellen</h3>
             <p className="text-sm text-gray-500 mb-3">Wordt als bericht verstuurd.</p>
             <div className="space-y-2">
-              {slots().map(slot => (
+              {slots(callTimes).map(slot => (
                 <button key={slot} onClick={() => propose(slot)} disabled={sent === slot} className="flex w-full items-center gap-3 rounded-full border px-4 py-2.5 text-left text-sm hover:border-black disabled:bg-gray-100">
                   <Icon name="calendar" className="w-4 h-4 shrink-0" />
                   <span className="first-letter:uppercase">{sent === slot ? `Verstuurd: ${slot}` : slot}</span>

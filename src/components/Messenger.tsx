@@ -9,13 +9,14 @@ import { SearchField, Segmented } from '@/components/Filters'
 import Icon from '@/components/Icon'
 import Loading from '@/components/Loading'
 import Logo from '@/components/Logo'
-import { clock, dayLabel, listTime } from '@/lib/chat'
+import { clock, dayLabel, defaultReplies, listTime } from '@/lib/chat'
 import { slots } from '@/lib/followup'
 import { COMPANY_NAV } from '@/lib/nav'
 import { matchScore } from '@/lib/score'
 import { useSession, type Session } from '@/lib/session'
 import { createClient } from '@/lib/supabase/client'
 import type { CandidateRow, VacancyRow } from '@/lib/types'
+import { usePrefs } from '@/lib/use-prefs'
 
 interface Message {
   id: string
@@ -46,6 +47,7 @@ const last = (c: Chat) => c.messages.at(-1)?.created_at ?? c.matchedAt
 
 export default function Messenger() {
   const session = useSession()
+  const prefs = usePrefs()
   const path = usePathname()
   const id = useSearchParams().get('id') ?? ''
   const [chats, setChats] = useState<Chat[] | null>(null)
@@ -169,7 +171,7 @@ export default function Messenger() {
         </ul>
       </aside>
 
-      <main className={`${id ? 'flex' : 'hidden md:flex'} min-w-0 flex-1 flex-col bg-[#f5f2ec]`} style={{ backgroundImage: WALLPAPER }}>
+      <main className={`${id ? 'flex' : 'hidden md:flex'} min-w-0 flex-1 flex-col bg-[#f5f2ec]`} style={{ backgroundImage: prefs.wallpaper ? WALLPAPER : undefined }}>
         {open ? (
           <Conversation key={open.id} chat={open} session={session} back={path} pinned={pins.includes(open.id)} onPin={() => togglePin(open.id)} onSent={() => load(session)} />
         ) : (
@@ -216,6 +218,7 @@ interface ConversationProps {
 }
 
 function Conversation({ chat, session, back, pinned, onPin, onSent }: ConversationProps) {
+  const prefs = usePrefs()
   const [input, setInput] = useState('')
   const [panel, setPanel] = useState<'' | 'emoji' | 'more'>('')
   const [search, setSearch] = useState<string | null>(null)
@@ -294,10 +297,7 @@ function Conversation({ chat, session, back, pinned, onPin, onSent }: Conversati
 
       {chat.messages.length === 0 && (
         <div className="flex gap-2 overflow-x-auto px-3 pb-2 [scrollbar-width:none]">
-          {(session.isCompany
-            ? ['Hoi! Leuk je profiel te zien.', 'Heb je deze week tijd om te bellen?']
-            : ['Hoi! Ik ben erg geïnteresseerd.', 'Kun je meer vertellen over het team?']
-          ).map(text => (
+          {(prefs.quickReplies.length ? prefs.quickReplies : defaultReplies(session.isCompany)).map(text => (
             <button key={text} type="button" onClick={() => send(text)} className="shrink-0 rounded-full bg-white shadow-sm px-4 py-2 text-sm">{text}</button>
           ))}
         </div>
@@ -313,7 +313,7 @@ function Conversation({ chat, session, back, pinned, onPin, onSent }: Conversati
       {panel === 'more' && (
         <div className="rise mx-3 mb-2 w-fit min-w-64 rounded-3xl bg-white p-2 shadow-lg">
           <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Gesprek voorstellen</p>
-          {slots().map(slot => (
+          {slots(prefs.callTimes).map(slot => (
             <button key={slot} type="button" onClick={() => send(`Zullen we bellen op ${slot}?`)} className="flex w-full items-center gap-3 rounded-full px-3 py-2 text-left text-sm hover:bg-gray-100">
               <Icon name="calendar" className="w-4 h-4" />
               <span className="first-letter:uppercase">{slot}</span>
@@ -334,8 +334,8 @@ function Conversation({ chat, session, back, pinned, onPin, onSent }: Conversati
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => {
-            // Enter sends, Shift+Enter makes a new line
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+            // Enter sends (unless switched off), Shift+Enter makes a new line
+            if (e.key === 'Enter' && prefs.enterSends && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault()
               send(input)
             }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+export const reducedMotion = () => typeof window !== 'undefined' && (window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still'))
 
 /** Counts from 0 to the number in `value` ("99%" keeps its suffix) on a soft ease-out. */
 export default function CountUp({ value, ms = 1200 }: { value: React.ReactNode; ms?: number }) {

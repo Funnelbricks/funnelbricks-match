@@ -15,6 +15,7 @@ import { matchDetail } from '@/lib/score'
 import { useSession } from '@/lib/session'
 import { createClient } from '@/lib/supabase/client'
 import { CONTRACT_LABEL, LEVEL_LABEL, REMOTE_LABEL, STAGES, ago, salaryText, type CandidateRow, type VacancyRow } from '@/lib/types'
+import { usePrefs } from '@/lib/use-prefs'
 
 interface Match {
   id: string
@@ -27,6 +28,7 @@ const ROUND = 'w-11 h-11 rounded-full bg-white shadow-sm flex items-center justi
 const GLASS = 'flex-1 rounded-full border border-white/50 bg-white/15 py-3 flex flex-col items-center gap-1.5 text-[11px] active:scale-95 transition'
 
 function Job() {
+  const { callTimes } = usePrefs()
   const router = useRouter()
   const id = useSearchParams().get('id') ?? ''
   const session = useSession('candidate')
@@ -182,7 +184,7 @@ function Job() {
       {sheet === 'meet' && (
         <Sheet title="Gesprek voorstellen" onClose={() => setSheet('')}>
           <p className="text-gray-500">Kies een moment. {company} krijgt het als bericht.</p>
-          {slots().map(slot => (
+          {slots(callTimes).map(slot => (
             <button key={slot} onClick={() => propose(slot)} className="card w-full !rounded-full p-4 text-left first-letter:uppercase">{slot}</button>
           ))}
         </Sheet>
