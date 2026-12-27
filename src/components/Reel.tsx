@@ -64,7 +64,7 @@ export default function Reel({ media, active, muted, onMuted }: { media: string[
         </>
       )}
       {isVideo(src) && (
-        <button type="button" onClick={() => onMuted(!muted)} aria-label={muted ? 'Geluid aan' : 'Geluid uit'} aria-pressed={!muted} className="absolute right-3 top-24 z-10 w-11 h-11 rounded-full bg-black/45 text-white backdrop-blur flex items-center justify-center">
+        <button type="button" onClick={() => onMuted(!muted)} aria-label={muted ? 'Geluid aan' : 'Geluid uit'} aria-pressed={!muted} className="absolute left-3 top-8 z-10 w-9 h-9 text-white drop-shadow-[0_1px_4px_rgb(0_0_0/0.7)] flex items-center justify-center">
           <Icon name={muted ? 'muted' : 'sound'} />
         </button>
       )}

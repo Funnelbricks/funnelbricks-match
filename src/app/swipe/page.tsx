@@ -23,15 +23,13 @@ type Stats = Record<string, { on_time: number; total: number }>
 const NO_FILTERS = { q: '', remote: '', level: '', salary: 0, score: 0 }
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 
-/** One round action in the rail on the right side of the video. */
-function Rail({ text, label, icon, onClick, main, filled, pressed, off }: { text: string; label: string; icon: IconName; onClick: () => void; main?: boolean; filled?: boolean; pressed?: boolean; off?: boolean }) {
+/** One action in the rail on the right side of the video: a bare icon with a tiny label. */
+function Rail({ text, label, icon, onClick, filled, pressed, off, tint = '' }: { text: string; label: string; icon: IconName; onClick: () => void; filled?: boolean; pressed?: boolean; off?: boolean; tint?: string }) {
   return (
-    <span className="flex flex-col items-center gap-0.5">
-      <button type="button" onClick={onClick} disabled={off} aria-label={label} aria-pressed={pressed} className={`${main ? 'w-14 h-14 bg-green-500' : 'w-11 h-11 bg-black/45'} rounded-full backdrop-blur flex items-center justify-center shadow-lg transition-transform active:scale-90 disabled:opacity-60`}>
-        <Icon name={icon} fill={filled} className="w-6 h-6" />
-      </button>
-      <span aria-hidden>{text}</span>
-    </span>
+    <button type="button" onClick={onClick} disabled={off} aria-label={label} aria-pressed={pressed} className="flex w-12 flex-col items-center gap-0.5 transition-transform active:scale-90">
+      <Icon name={icon} fill={filled} className={`w-7 h-7 drop-shadow-[0_1px_4px_rgb(0_0_0/0.6)] ${tint}`} />
+      <span aria-hidden className="text-[11px] [text-shadow:0_1px_4px_rgb(0_0_0/0.7)]">{text}</span>
+    </button>
   )
 }
 
@@ -179,12 +177,17 @@ export default function FeedPage() {
 
   return (
     <div className="relative h-dvh max-w-lg mx-auto overflow-hidden bg-[#16110d] text-white">
-      <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-3 pt-8">
-        <div className="text-gray-900">
-          <Segmented label="Feed" value={tab} onChange={setTab} options={[['feed', 'Voor jou'], ['following', 'Volgend'], ['saved', 'Bewaard', saved.length]]} />
+      <div className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center pt-8 ${tab === 'saved' ? 'text-gray-900' : 'text-white [text-shadow:0_1px_6px_rgb(0_0_0/0.6)]'}`}>
+        <div role="group" aria-label="Feed" className="pointer-events-auto flex gap-5 text-[15px] font-semibold">
+          {([['following', 'Volgend'], ['feed', 'Voor jou'], ['saved', 'Bewaard']] as const).map(([value, label]) => (
+            <button key={value} onClick={() => setTab(value)} aria-pressed={tab === value} className={`border-b-2 py-1 ${tab === value ? 'border-current' : 'border-transparent opacity-65'}`}>
+              {label}
+            </button>
+          ))}
         </div>
-        <button onClick={() => setSheet('filters')} aria-label="Zoeken en filteren" className={`ml-auto w-10 h-10 shrink-0 rounded-full backdrop-blur flex items-center justify-center ${activeFilters ? 'bg-green-500' : 'bg-black/45'}`}>
-          <Icon name="search" />
+        <button onClick={() => setSheet('filters')} aria-label="Zoeken en filteren" className="pointer-events-auto absolute right-3 top-8 w-9 h-9 flex items-center justify-center">
+          <Icon name="search" className="w-6 h-6" />
+          {activeFilters > 0 && <span className="absolute right-0 top-0 w-2.5 h-2.5 rounded-full bg-green-500" />}
         </button>
       </div>
 
@@ -222,36 +225,27 @@ export default function FeedPage() {
             return (
               <article key={job.id} data-id={job.id} className="relative h-full snap-start snap-always overflow-hidden">
                 {near(i) && <Reel media={job.media?.length ? job.media : [photo(job.id)]} active={on && !sheet} muted={muted} onMuted={setMuted} />}
-                {/* The first thing you read: the company's opening line */}
-                {on && job.hook && (
-                  <p className="burst pointer-events-none absolute inset-x-5 top-[30%] text-center text-[28px] font-bold leading-tight [text-shadow:0_2px_16px_rgb(0_0_0/0.75)]" style={{ animationDelay: '0.3s' }}>
-                    {job.hook}
-                  </p>
-                )}
-                {on && <MatchScore score={job.detail.score} size={76} className="pointer-events-none absolute left-3 top-24" />}
-
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end gap-3 p-4 pb-24">
-                  <div className="min-w-0 flex-1 space-y-1.5 [text-shadow:0_1px_8px_rgb(0_0_0/0.7)]">
-                    <div className="pointer-events-auto flex items-center gap-2 font-semibold">
-                      <span className="w-9 h-9 shrink-0 rounded-full border-2 border-white bg-gradient-to-br from-[#ff8b66] to-[#8d81f3] flex items-center justify-center">{job.company[0]}</span>
-                      <span className="truncate">{job.company}</span>
-                      <button onClick={() => toggle('follows', 'company_id', job.company_id)} aria-pressed={follows.includes(job.company_id)} className="shrink-0 rounded-full border border-white/70 px-3 py-1 text-xs">
-                        {follows.includes(job.company_id) ? 'Volgt' : 'Volg'}
-                      </button>
-                    </div>
-                    <h2 className="text-xl font-semibold leading-tight">{job.title}</h2>
-                    <p className="text-base font-bold">{salaryText(job.salary_min, job.salary_max)}</p>
-                    <p className="text-sm text-white/90">
-                      {job.location || 'Onbekend'}
-                      {job.detail.distance !== null && job.remote_type !== 'remote' && ` (${job.detail.distance} km)`} · {REMOTE_LABEL[job.remote_type]} · {LEVEL_LABEL[job.experience_level]}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end gap-2 pl-3 pr-1 pb-[4.5rem]">
+                  <div className="min-w-0 flex-1 text-[13px] leading-snug [text-shadow:0_1px_6px_rgb(0_0_0/0.8)]">
+                    <p className="text-[15px] font-semibold">{job.company}</p>
+                    <p>
+                      {job.title} · {salaryText(job.salary_min, job.salary_max)}
                     </p>
-                    <p className="inline-block rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium backdrop-blur">⏱ {responseLabel(stats[job.company_id])}</p>
-                    {job.detail.blockers[0] && <p className="text-xs font-medium text-[#ffd0a8]">Let op: {job.detail.blockers[0]}</p>}
+                    {job.hook && <p className="truncate text-white/85">{job.hook}</p>}
+                    <button onClick={() => { setOpen(job); setSheet('info') }} className="pointer-events-auto mt-1 text-white/85">
+                      <b className="font-semibold text-white">{job.detail.score}% match</b> · {job.location || 'Onbekend'} · meer
+                    </button>
                   </div>
 
-                  <div className="pointer-events-auto flex flex-col items-center gap-2 text-[11px]">
-                    <Rail text={sent ? 'Verstuurd' : 'Interesse'} label="Interesse tonen" icon="heart" filled main off={sent} pressed={sent} onClick={() => interested(job)} />
-                    <Rail text="Bewaar" label="Bewaren" icon="star" filled={saved.includes(job.id)} pressed={saved.includes(job.id)} onClick={() => toggle('saved_vacancies', 'vacancy_id', job.id)} />
+                  <div className="pointer-events-auto flex flex-col items-center gap-4">
+                    <span className="relative mb-1">
+                      <span className="w-11 h-11 rounded-full border-[1.5px] border-white bg-gradient-to-br from-[#ff8b66] to-[#8d81f3] font-semibold flex items-center justify-center">{job.company[0]}</span>
+                      <button onClick={() => toggle('follows', 'company_id', job.company_id)} aria-pressed={follows.includes(job.company_id)} aria-label={`${job.company} volgen`} className="absolute -bottom-2 left-1/2 -ml-2.5 w-5 h-5 rounded-full bg-green-500 text-xs font-bold leading-none flex items-center justify-center">
+                        {follows.includes(job.company_id) ? '✓' : '+'}
+                      </button>
+                    </span>
+                    <Rail text={sent ? 'Verstuurd' : 'Interesse'} label="Interesse tonen" icon="heart" filled off={sent} pressed={sent} tint={sent ? 'text-green-500' : ''} onClick={() => interested(job)} />
+                    <Rail text="Bewaar" label="Bewaren" icon="star" filled={saved.includes(job.id)} pressed={saved.includes(job.id)} tint={saved.includes(job.id) ? 'text-amber-400' : ''} onClick={() => toggle('saved_vacancies', 'vacancy_id', job.id)} />
                     <Rail text="Info" label="Alle informatie" icon="info" onClick={() => { setOpen(job); setSheet('info') }} />
                     <Rail text="Deel" label="Delen" icon="share" onClick={() => share(job)} />
                     <Rail text="Niet" label="Niet voor mij" icon="cross" off={sent} onClick={() => respond(job, 'left')} />
@@ -264,7 +258,7 @@ export default function FeedPage() {
       )}
 
       {toast && (
-        <div className="rise absolute inset-x-4 bottom-24 z-30 flex items-center gap-3 rounded-full bg-white px-5 py-3 text-sm text-gray-900 shadow-2xl" role="status">
+        <div className="rise absolute inset-x-4 bottom-20 z-30 flex items-center gap-3 rounded-full bg-white px-5 py-3 text-sm text-gray-900 shadow-2xl" role="status">
           <span className="flex-1">{toast.text}</span>
           {toast.undo && <button onClick={() => undo(toast.undo!)} className="font-semibold underline">Terugzetten</button>}
         </div>
@@ -300,6 +294,7 @@ export default function FeedPage() {
               <p className="text-xl font-semibold mt-2">{salaryText(open.salary_min, open.salary_max)}</p>
             </div>
             <MatchScore score={open.detail.score} />
+            <p className="text-center text-sm text-gray-500">⏱ {responseLabel(stats[open.company_id])}</p>
             <ScoreBreakdown detail={open.detail} />
             <p className="text-gray-600 whitespace-pre-line leading-relaxed">{open.description}</p>
             {open.companies?.description && <p className="text-gray-600"><b>{open.company}.</b> {open.companies.description}</p>}
