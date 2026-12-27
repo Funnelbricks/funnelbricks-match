@@ -77,6 +77,9 @@ export default function OnboardingPage() {
   useEffect(() => {
     async function load() {
       const saved = loadDraft()
+      // The landing page already asked whether you look for work or for people
+      const picked = new URLSearchParams(window.location.search).get('role')
+      if ((picked === 'candidate' || picked === 'company') && picked !== saved.role) Object.assign(saved, { role: picked, step: 1 })
       // Signed in already (back from Google, Microsoft, Apple or the confirmation mail)
       const user = DEMO ? null : (await createClient().auth.getUser()).data.user
       if (user) {
