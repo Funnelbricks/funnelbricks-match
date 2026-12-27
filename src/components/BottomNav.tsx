@@ -16,11 +16,11 @@ export function FloatingNav({ items, className = '' }: { items: [string, IconNam
               key={href}
               href={href}
               aria-label={label}
+              title={label}
               aria-current={active ? 'page' : undefined}
-              className={`h-12 rounded-full flex items-center justify-center gap-2 text-[15px] font-medium transition-all duration-300 ${active ? 'bg-[#16110d] text-white px-5' : 'w-11 text-[#16110d]'}`}
+              className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors duration-300 ${active ? 'bg-[#16110d] text-white' : 'text-[#16110d]'}`}
             >
               <Icon name={icon} fill={icon === 'home' || icon === 'spark'} />
-              {active && label}
             </Link>
           )
         })}
