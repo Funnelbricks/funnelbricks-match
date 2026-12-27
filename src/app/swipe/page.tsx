@@ -180,7 +180,7 @@ export default function FeedPage() {
       <div className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center pt-8 ${tab === 'saved' ? 'text-gray-900' : 'text-white [text-shadow:0_1px_6px_rgb(0_0_0/0.6)]'}`}>
         <div role="group" aria-label="Feed" className="pointer-events-auto flex gap-5 text-[15px] font-semibold">
           {([['following', 'Volgend'], ['feed', 'Voor jou'], ['saved', 'Bewaard']] as const).map(([value, label]) => (
-            <button key={value} onClick={() => setTab(value)} aria-pressed={tab === value} className={`border-b-2 py-1 ${tab === value ? 'border-current' : 'border-transparent opacity-65'}`}>
+            <button key={value} onClick={() => setTab(value)} aria-pressed={tab === value} className={`!rounded-none border-b-2 py-1 ${tab === value ? 'border-current' : 'border-transparent opacity-65'}`}>
               {label}
             </button>
           ))}
